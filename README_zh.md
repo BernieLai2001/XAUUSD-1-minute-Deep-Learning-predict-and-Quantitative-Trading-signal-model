@@ -261,6 +261,7 @@ cd project && python scripts/7_models/kaggle_m4_deep.py
 | 自相关（图 7） | `plot_return_acf.py` | `数据说明/EDA图/`, `acf_stats.txt` |
 | 管道批次、冒烟测试、本地计时 | `section6_pipeline_checks.py`, `time_cnn_bilstm.py` | `数据说明/第6节/` |
 | M4 基准、结果表和图 | `run_baseline.py`, `summarize_m4.py`, `error_analysis_m4.py` | `results/m4/` |
+| M4 报告的图 1–2 | `report_figures_m4.py` | `results/m4/figures/*/report_*.png` |
 | M4 深度基准在 Kaggle 上的训练（计时、检查点） | `kaggle_m4_deep.py` | Kaggle Notebook 输出；`results/m4/` |
 | Kaggle 计时 | `kaggle_timing.py` | `kaggle_timing.json`；复制到 `数据说明/第6节/kaggle_timing_T4.csv` |
 | 单变量特征检查、每月类别占比 | `section7_checks.py`, `check_monthly_sl_drift.py` | `数据说明/第7节_特征单变量检查.csv`，打印输出 |

@@ -282,6 +282,7 @@ in the project root to get the result files.
 | Autocorrelation (figure 7) | `plot_return_acf.py` | `数据说明/EDA图/`, `acf_stats.txt` |
 | Pipeline batch, smoke test, local timing | `section6_pipeline_checks.py`, `time_cnn_bilstm.py` | `数据说明/第6节/` |
 | M4 baselines, tables and figures | `run_baseline.py`, `summarize_m4.py`, `error_analysis_m4.py` | `results/m4/` |
+| M4 report figures 1–2 | `report_figures_m4.py` | `results/m4/figures/*/report_*.png` |
 | M4 deep baselines on Kaggle (timing, checkpoints) | `kaggle_m4_deep.py` | Kaggle notebook output; `results/m4/` |
 | Kaggle timing | `kaggle_timing.py` | `kaggle_timing.json`; copied to `数据说明/第6节/kaggle_timing_T4.csv` |
 | Univariate feature checks, monthly class shares | `section7_checks.py`, `check_monthly_sl_drift.py` | `数据说明/第7节_特征单变量检查.csv`, printed |
