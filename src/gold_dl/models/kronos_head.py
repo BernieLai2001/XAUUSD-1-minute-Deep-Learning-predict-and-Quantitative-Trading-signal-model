@@ -139,7 +139,9 @@ class KronosHead(nn.Module):
                 x = layer(x)
         for layer in t.transformer[self.split:]:
             x = layer(x)
-        return t.norm(x)[:, -1]   # 因果 Transformer：最后一分钟的隐藏状态看过整个窗口
+        # 因果 Transformer：最后一分钟的隐藏状态看过整个窗口。RMSNorm 按位置各自归一化，只对最后一分钟做结果相同；
+        # 而且得到的是新张量，不会像 norm(x)[:, -1] 那样拖住整个 [B, L, d] 的显存（缓存全部样本的表示时会显存不足）
+        return t.norm(x[:, -1])
 
     def head(self, h):
         return self.out(self.drop(h)).view(-1, self.n_heads, 3)

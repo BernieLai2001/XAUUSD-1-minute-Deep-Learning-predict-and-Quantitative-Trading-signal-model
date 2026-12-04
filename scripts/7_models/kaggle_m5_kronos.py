@@ -37,7 +37,10 @@ for r in args.runs:
     logs.append(log)
     print(">>", " ".join(cmd), flush=True)
     with open(log, "w") as fh:
-        subprocess.run(cmd, cwd=ROOT, check=True, stdout=fh, stderr=subprocess.STDOUT)
+        rc = subprocess.run(cmd, cwd=ROOT, stdout=fh, stderr=subprocess.STDOUT).returncode
+    if rc:   # 出错时把日志最后 40 行直接打印出来
+        print("\n".join(open(log).read().splitlines()[-40:]))
+        sys.exit(f"{r} 出错（退出码 {rc}），完整日志：{log}")
     print("\n".join(l for l in open(log).read().splitlines() if l.startswith("[kronos")), flush=True)
 
 out = Path("/kaggle/working/m5_kronos_results.zip")
