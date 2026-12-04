@@ -72,3 +72,7 @@ venv/
 /results/**/*.keras
 /results/m4/logs/
 /results/m4/_old_local_metal/   # local Apple Metal runs of the deep baselines, replaced by the Kaggle runs (still in git history, commit 16b0c19)
+
+# Kronos model code (cloned from github.com/shiyu-coder/Kronos) and smoke-test output
+/third_party/
+/results/m5_smoke/
