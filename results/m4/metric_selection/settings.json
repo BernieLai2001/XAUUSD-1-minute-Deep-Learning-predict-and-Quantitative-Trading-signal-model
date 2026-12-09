@@ -1,0 +1,60 @@
+{
+ "split": {
+  "late_trading_days": 19,
+  "gap_min": 60,
+  "restandardize_on_early": true,
+  "winsor_thresholds": "M3, full training set"
+ },
+ "naive": {
+  "note": "class shares of each head on the early segment"
+ },
+ "logreg": {
+  "input": "lags7 (231 columns, same as M4)",
+  "penalty": "l2",
+  "C": 1.0,
+  "solver": "lbfgs",
+  "max_iter": 2000,
+  "note": "scikit-learn default C and penalty; deterministic, one run"
+ },
+ "lgbm": {
+  "input": "lags7",
+  "objective": "multiclass",
+  "learning_rate": 0.1,
+  "num_leaves": 31,
+  "num_trees": 100,
+  "bagging_fraction": 0.8,
+  "bagging_freq": 1,
+  "feature_fraction": 0.8,
+  "other": "LightGBM defaults",
+  "early_stopping": false,
+  "seeds": [
+   42,
+   43,
+   44
+  ]
+ },
+ "deep": {
+  "models": [
+   "conv1d",
+   "conv1d_do02",
+   "lstm",
+   "lstm_do02"
+  ],
+  "architecture": "same as M4",
+  "dropout": {
+   "_do02": 0.2
+  },
+  "epochs": 5,
+  "early_stopping": false,
+  "optimizer": "Adam",
+  "learning_rate": 0.001,
+  "batch_size": 256,
+  "lookback": 60,
+  "seeds": [
+   42,
+   43,
+   44
+  ]
+ },
+ "written_at": "2026-11-23 20:05:45"
+}

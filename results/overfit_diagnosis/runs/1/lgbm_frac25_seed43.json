@@ -1,0 +1,1 @@
+{"test": "1", "config": "lgbm_frac25", "seed": 43, "n_train": 57879, "params": {"learning_rate": 0.03, "num_leaves": 63, "max_depth": 6, "min_data_in_leaf": 2000, "feature_fraction": 0.7, "bagging_fraction": 0.5, "lambda_l2": 10}, "best_iterations": [208, 218, 194, 246, 202, 251], "val1_primary": 0.040730500404048096, "seconds": 25.152096033096313}

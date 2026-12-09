@@ -1,0 +1,378 @@
+{
+ "lstm": {
+  "base_mean": 0.029982943652281824,
+  "base_sd": 0.0004959917404615903,
+  "rows": [
+   {
+    "step": 1,
+    "method": "dropout",
+    "value": 0.1,
+    "config": "dropout0.1",
+    "delta": -0.0010399834044279403,
+    "verdict": "有害",
+    "mean": 0.028942960247853883
+   },
+   {
+    "step": 1,
+    "method": "dropout",
+    "value": 0.2,
+    "config": "dropout0.2",
+    "delta": -0.00037572270443481104,
+    "verdict": "没用",
+    "mean": 0.029607220947847013
+   },
+   {
+    "step": 1,
+    "method": "dropout",
+    "value": 0.3,
+    "config": "dropout0.3",
+    "delta": 0.0003638618416011673,
+    "verdict": "没用",
+    "mean": 0.03034680549388299
+   },
+   {
+    "step": 1,
+    "method": "dropout",
+    "value": 0.5,
+    "config": "dropout0.5",
+    "delta": 0.001361348552961765,
+    "verdict": "有用",
+    "mean": 0.03134429220524359
+   },
+   {
+    "step": 1,
+    "method": "sdrop",
+    "value": 0.1,
+    "config": "sdrop0.1",
+    "delta": 0.00021227669038871924,
+    "verdict": "没用",
+    "mean": 0.030195220342670543
+   },
+   {
+    "step": 1,
+    "method": "sdrop",
+    "value": 0.2,
+    "config": "sdrop0.2",
+    "delta": 0.001092377491022322,
+    "verdict": "没用",
+    "mean": 0.031075321143304146
+   },
+   {
+    "step": 1,
+    "method": "sdrop",
+    "value": 0.3,
+    "config": "sdrop0.3",
+    "delta": 0.0023535370126603547,
+    "verdict": "有用",
+    "mean": 0.03233648066494218
+   },
+   {
+    "step": 1,
+    "method": "adamw",
+    "value": 0.01,
+    "config": "adamw0.01",
+    "delta": 1.5552189241912345e-05,
+    "verdict": "没用",
+    "mean": 0.029998495841523736
+   },
+   {
+    "step": 1,
+    "method": "adamw",
+    "value": 0.1,
+    "config": "adamw0.1",
+    "delta": 0.00014695709888408112,
+    "verdict": "没用",
+    "mean": 0.030129900751165905
+   },
+   {
+    "step": 1,
+    "method": "adamw",
+    "value": 1.0,
+    "config": "adamw1",
+    "delta": 0.0018530948225087898,
+    "verdict": "有用",
+    "mean": 0.031836038474790614
+   },
+   {
+    "step": 1,
+    "method": "l2",
+    "value": 1e-05,
+    "config": "l21e-05",
+    "delta": 2.6414995521483603e-05,
+    "verdict": "没用",
+    "mean": 0.030009358647803307
+   },
+   {
+    "step": 1,
+    "method": "l2",
+    "value": 0.0001,
+    "config": "l20.0001",
+    "delta": 0.00019104969659905838,
+    "verdict": "没用",
+    "mean": 0.030173993348880882
+   },
+   {
+    "step": 1,
+    "method": "l2",
+    "value": 0.001,
+    "config": "l20.001",
+    "delta": 0.0038252646031047,
+    "verdict": "有用",
+    "mean": 0.033808208255386524
+   },
+   {
+    "step": 1,
+    "method": "noise",
+    "value": 0.05,
+    "config": "noise0.05",
+    "delta": -0.0020321031602921202,
+    "verdict": "有害",
+    "mean": 0.027950840491989704
+   },
+   {
+    "step": 1,
+    "method": "noise",
+    "value": 0.1,
+    "config": "noise0.1",
+    "delta": -0.0019312455324848633,
+    "verdict": "有害",
+    "mean": 0.02805169811979696
+   },
+   {
+    "step": 1,
+    "method": "noise",
+    "value": 0.2,
+    "config": "noise0.2",
+    "delta": -0.0017084588080202266,
+    "verdict": "有害",
+    "mean": 0.028274484844261597
+   },
+   {
+    "step": 1,
+    "method": "ema",
+    "value": 0.99,
+    "config": "ema0.99",
+    "delta": -0.00019756331139137231,
+    "verdict": "没用",
+    "mean": 0.02978538034089045
+   },
+   {
+    "step": 1,
+    "method": "ema",
+    "value": 0.999,
+    "config": "ema0.999",
+    "delta": -0.006209736325906545,
+    "verdict": "有害",
+    "mean": 0.02377320732637528
+   },
+   {
+    "step": 2,
+    "method": "combo",
+    "value": null,
+    "config": "adamw1+dropout0.5+l20.001+sdrop0.3",
+    "delta": 0.0007356581229543135,
+    "verdict": "没用",
+    "beats_best_single_by": -0.0030896064801503864,
+    "mean": 0.030718601775236137
+   }
+  ],
+  "ensemble": {
+   "base": {
+    "ensemble_of_3": 0.032603425600734835,
+    "single_mean": 0.029982943652281824
+   },
+   "l20.001": {
+    "ensemble_of_3": 0.036662740723565235,
+    "single_mean": 0.033808208255386524
+   }
+  }
+ },
+ "conv1d": {
+  "base_mean": 0.021119237580908053,
+  "base_sd": 0.0014462887463152442,
+  "rows": [
+   {
+    "step": 1,
+    "method": "dropout",
+    "value": 0.1,
+    "config": "dropout0.1",
+    "delta": 0.0018066617107734481,
+    "verdict": "有用",
+    "mean": 0.0229258992916815
+   },
+   {
+    "step": 1,
+    "method": "dropout",
+    "value": 0.2,
+    "config": "dropout0.2",
+    "delta": 0.0019753588052385043,
+    "verdict": "有用",
+    "mean": 0.023094596386146558
+   },
+   {
+    "step": 1,
+    "method": "dropout",
+    "value": 0.3,
+    "config": "dropout0.3",
+    "delta": 0.002130276330049141,
+    "verdict": "有用",
+    "mean": 0.023249513910957195
+   },
+   {
+    "step": 1,
+    "method": "dropout",
+    "value": 0.5,
+    "config": "dropout0.5",
+    "delta": 0.0019428345258300367,
+    "verdict": "有用",
+    "mean": 0.02306207210673809
+   },
+   {
+    "step": 1,
+    "method": "sdrop",
+    "value": 0.1,
+    "config": "sdrop0.1",
+    "delta": 0.002996669305164446,
+    "verdict": "有用",
+    "mean": 0.0241159068860725
+   },
+   {
+    "step": 1,
+    "method": "sdrop",
+    "value": 0.2,
+    "config": "sdrop0.2",
+    "delta": 0.0033173171324332763,
+    "verdict": "有用",
+    "mean": 0.02443655471334133
+   },
+   {
+    "step": 1,
+    "method": "sdrop",
+    "value": 0.3,
+    "config": "sdrop0.3",
+    "delta": 0.001680042942973324,
+    "verdict": "有用",
+    "mean": 0.022799280523881377
+   },
+   {
+    "step": 1,
+    "method": "adamw",
+    "value": 0.01,
+    "config": "adamw0.01",
+    "delta": 0.00016560964027066,
+    "verdict": "没用",
+    "mean": 0.021284847221178713
+   },
+   {
+    "step": 1,
+    "method": "adamw",
+    "value": 0.1,
+    "config": "adamw0.1",
+    "delta": 0.000579337746239892,
+    "verdict": "没用",
+    "mean": 0.021698575327147945
+   },
+   {
+    "step": 1,
+    "method": "adamw",
+    "value": 1.0,
+    "config": "adamw1",
+    "delta": 0.004162045551417214,
+    "verdict": "有用",
+    "mean": 0.025281283132325267
+   },
+   {
+    "step": 1,
+    "method": "l2",
+    "value": 1e-05,
+    "config": "l21e-05",
+    "delta": 0.0002513803599988908,
+    "verdict": "没用",
+    "mean": 0.021370617940906944
+   },
+   {
+    "step": 1,
+    "method": "l2",
+    "value": 0.0001,
+    "config": "l20.0001",
+    "delta": 0.0021119568695770127,
+    "verdict": "有用",
+    "mean": 0.023231194450485066
+   },
+   {
+    "step": 1,
+    "method": "l2",
+    "value": 0.001,
+    "config": "l20.001",
+    "delta": 0.006703527447892467,
+    "verdict": "有用",
+    "mean": 0.02782276502880052
+   },
+   {
+    "step": 1,
+    "method": "noise",
+    "value": 0.05,
+    "config": "noise0.05",
+    "delta": 0.0019204386331937093,
+    "verdict": "有用",
+    "mean": 0.023039676214101763
+   },
+   {
+    "step": 1,
+    "method": "noise",
+    "value": 0.1,
+    "config": "noise0.1",
+    "delta": 0.0018477748915501947,
+    "verdict": "有用",
+    "mean": 0.022967012472458248
+   },
+   {
+    "step": 1,
+    "method": "noise",
+    "value": 0.2,
+    "config": "noise0.2",
+    "delta": 0.001789275611240461,
+    "verdict": "有用",
+    "mean": 0.022908513192148514
+   },
+   {
+    "step": 1,
+    "method": "ema",
+    "value": 0.99,
+    "config": "ema0.99",
+    "delta": 0.0025728576897723378,
+    "verdict": "有用",
+    "mean": 0.02369209527068039
+   },
+   {
+    "step": 1,
+    "method": "ema",
+    "value": 0.999,
+    "config": "ema0.999",
+    "delta": -0.002627439126403907,
+    "verdict": "有害",
+    "mean": 0.018491798454504146
+   },
+   {
+    "step": 2,
+    "method": "combo",
+    "value": null,
+    "config": "adamw1+dropout0.3+ema0.99+l20.001+noise0.05+sdrop0.2",
+    "delta": -0.004203099041947399,
+    "verdict": "有害",
+    "beats_best_single_by": -0.010906626489839866,
+    "mean": 0.016916138538960655
+   }
+  ],
+  "ensemble": {
+   "base": {
+    "ensemble_of_3": 0.024633930873334726,
+    "single_mean": 0.021119237580908053
+   },
+   "l20.001": {
+    "ensemble_of_3": 0.029244128091933757,
+    "single_mean": 0.02782276502880052
+   }
+  }
+ }
+}

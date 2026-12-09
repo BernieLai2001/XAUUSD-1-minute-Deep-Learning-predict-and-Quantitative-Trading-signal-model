@@ -76,3 +76,6 @@ venv/
 # Kronos model code (cloned from github.com/shiyu-coder/Kronos) and smoke-test output
 /third_party/
 /results/m5_smoke/
+
+# M5 predictions saved as numpy arrays (large, local only)
+*.npy

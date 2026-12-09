@@ -1,0 +1,201 @@
+rep,half_a,half_b,same
+0,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+1,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+2,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+3,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+4,AUC·到期｜6 个头平均,AUC·宏平均｜6 个头平均,False
+5,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+6,Brier score｜6 个头平均,AUC·到期｜6 个头平均,False
+7,AUC·宏平均｜6 个头平均,AUC·宏平均｜6 个头平均,True
+8,AUC·到期｜6 个头平均,AUC·宏平均｜6 个头平均,False
+9,AUC·到期｜6 个头平均,AUC·宏平均｜6 个头平均,False
+10,AUC·到期｜6 个头平均,AUC·到期｜6 个头平均,True
+11,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+12,AUC·到期｜6 个头平均,Brier score｜6 个头平均,False
+13,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+14,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+15,AUC·宏平均｜6 个头平均,AUC·宏平均｜6 个头平均,True
+16,AUC·宏平均｜6 个头平均,AUC·宏平均｜6 个头平均,True
+17,AUC·到期｜6 个头平均,AUC·宏平均｜6 个头平均,False
+18,AUC·到期｜6 个头平均,AUC·到期｜6 个头平均,True
+19,AUC·到期｜6 个头平均,AUC·宏平均｜6 个头平均,False
+20,AUC·宏平均｜6 个头平均,AUC·宏平均｜6 个头平均,True
+21,AUC·到期｜6 个头平均,AUC·宏平均｜6 个头平均,False
+22,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+23,AUC·宏平均｜6 个头平均,AUC·宏平均｜6 个头平均,True
+24,AUC·到期｜6 个头平均,AUC·宏平均｜6 个头平均,False
+25,AUC·宏平均｜6 个头平均,Brier score｜6 个头平均,False
+26,AUC·宏平均｜6 个头平均,AUC·宏平均｜6 个头平均,True
+27,AUC·到期｜6 个头平均,AUC·到期｜6 个头平均,True
+28,Brier score｜6 个头平均,AUC·到期｜6 个头平均,False
+29,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+30,AUC·到期｜6 个头平均,AUC·宏平均｜6 个头平均,False
+31,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+32,Brier score｜6 个头平均,AUC·宏平均｜6 个头平均,False
+33,AUC·宏平均｜6 个头平均,AUC·宏平均｜6 个头平均,True
+34,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+35,AUC·到期｜6 个头平均,AUC·到期｜6 个头平均,True
+36,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+37,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+38,AUC·到期｜6 个头平均,AUC·宏平均｜6 个头平均,False
+39,AUC·宏平均｜6 个头平均,AUC·宏平均｜6 个头平均,True
+40,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+41,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+42,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+43,AUC·到期｜6 个头平均,AUC·宏平均｜6 个头平均,False
+44,AUC·宏平均｜6 个头平均,Brier score｜6 个头平均,False
+45,AUC·到期｜6 个头平均,AUC·宏平均｜6 个头平均,False
+46,AUC·到期｜6 个头平均,AUC·宏平均｜6 个头平均,False
+47,AUC·到期｜6 个头平均,AUC·宏平均｜6 个头平均,False
+48,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+49,AUC·到期｜6 个头平均,AUC·宏平均｜6 个头平均,False
+50,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+51,AUC·宏平均｜6 个头平均,AUC·宏平均｜6 个头平均,True
+52,Brier score｜6 个头平均,AUC·宏平均｜6 个头平均,False
+53,AUC·到期｜6 个头平均,AUC·到期｜6 个头平均,True
+54,AUC·到期｜6 个头平均,AUC·宏平均｜6 个头平均,False
+55,AUC·到期｜6 个头平均,AUC·到期｜6 个头平均,True
+56,AUC·到期｜6 个头平均,Brier score｜6 个头平均,False
+57,AUC·到期｜6 个头平均,AUC·宏平均｜6 个头平均,False
+58,AUC·到期｜6 个头平均,AUC·宏平均｜6 个头平均,False
+59,AUC·宏平均｜6 个头平均,Brier score｜6 个头平均,False
+60,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+61,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+62,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+63,AUC·到期｜6 个头平均,AUC·宏平均｜6 个头平均,False
+64,AUC·宏平均｜6 个头平均,AUC·宏平均｜6 个头平均,True
+65,AUC·到期｜6 个头平均,AUC·宏平均｜6 个头平均,False
+66,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+67,AUC·宏平均｜6 个头平均,AUC·宏平均｜6 个头平均,True
+68,AUC·到期｜6 个头平均,AUC·到期｜6 个头平均,True
+69,AUC·到期｜6 个头平均,AUC·宏平均｜6 个头平均,False
+70,AUC·到期｜6 个头平均,AUC·宏平均｜6 个头平均,False
+71,Brier score｜6 个头平均,AUC·到期｜6 个头平均,False
+72,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+73,AUC·到期｜6 个头平均,AUC·宏平均｜6 个头平均,False
+74,AUC·到期｜6 个头平均,AUC·宏平均｜6 个头平均,False
+75,AUC·宏平均｜6 个头平均,AUC·宏平均｜6 个头平均,True
+76,AUC·到期｜6 个头平均,AUC·宏平均｜6 个头平均,False
+77,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+78,AUC·到期｜6 个头平均,AUC·宏平均｜6 个头平均,False
+79,AUC·到期｜6 个头平均,AUC·宏平均｜6 个头平均,False
+80,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+81,AUC·宏平均｜6 个头平均,AUC·宏平均｜6 个头平均,True
+82,AUC·宏平均｜6 个头平均,AUC·宏平均｜6 个头平均,True
+83,AUC·宏平均｜6 个头平均,AUC·宏平均｜6 个头平均,True
+84,AUC·宏平均｜6 个头平均,AUC·宏平均｜6 个头平均,True
+85,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+86,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+87,AUC·到期｜6 个头平均,AUC·到期｜6 个头平均,True
+88,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+89,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+90,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+91,AUC·到期｜6 个头平均,AUC·宏平均｜6 个头平均,False
+92,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+93,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+94,AUC·宏平均｜6 个头平均,AUC·宏平均｜6 个头平均,True
+95,AUC·到期｜6 个头平均,AUC·到期｜6 个头平均,True
+96,AUC·到期｜6 个头平均,AUC·到期｜6 个头平均,True
+97,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+98,AUC·宏平均｜6 个头平均,Brier score｜6 个头平均,False
+99,AUC·宏平均｜6 个头平均,AUC·宏平均｜6 个头平均,True
+100,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+101,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+102,AUC·到期｜6 个头平均,AUC·到期｜6 个头平均,True
+103,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+104,AUC·到期｜6 个头平均,AUC·宏平均｜6 个头平均,False
+105,Brier score｜6 个头平均,AUC·到期｜6 个头平均,False
+106,AUC·宏平均｜6 个头平均,AUC·宏平均｜6 个头平均,True
+107,AUC·宏平均｜6 个头平均,AUC·宏平均｜6 个头平均,True
+108,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+109,AUC·到期｜6 个头平均,AUC·宏平均｜6 个头平均,False
+110,AUC·止损｜6 个头平均,AUC·到期｜6 个头平均,False
+111,AUC·到期｜6 个头平均,AUC·宏平均｜6 个头平均,False
+112,AUC·到期｜6 个头平均,AUC·到期｜6 个头平均,True
+113,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+114,AUC·到期｜6 个头平均,AUC·宏平均｜6 个头平均,False
+115,AUC·到期｜6 个头平均,AUC·到期｜6 个头平均,True
+116,AUC·到期｜6 个头平均,Brier score｜6 个头平均,False
+117,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+118,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+119,AUC·到期｜6 个头平均,AUC·宏平均｜6 个头平均,False
+120,AUC·到期｜6 个头平均,AUC·宏平均｜6 个头平均,False
+121,AUC·到期｜6 个头平均,AUC·宏平均｜6 个头平均,False
+122,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+123,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+124,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+125,AUC·到期｜6 个头平均,AUC·宏平均｜6 个头平均,False
+126,AUC·到期｜6 个头平均,AUC·到期｜6 个头平均,True
+127,AUC·到期｜6 个头平均,AUC·到期｜6 个头平均,True
+128,AUC·宏平均｜6 个头平均,AUC·宏平均｜6 个头平均,True
+129,AUC·到期｜6 个头平均,AUC·宏平均｜6 个头平均,False
+130,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+131,AUC·到期｜6 个头平均,AUC·到期｜6 个头平均,True
+132,AUC·到期｜6 个头平均,AUC·宏平均｜6 个头平均,False
+133,AUC·到期｜6 个头平均,AUC·宏平均｜6 个头平均,False
+134,AUC·到期｜6 个头平均,AUC·宏平均｜6 个头平均,False
+135,AUC·到期｜6 个头平均,AUC·到期｜6 个头平均,True
+136,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+137,AUC·到期｜6 个头平均,AUC·到期｜6 个头平均,True
+138,AUC·宏平均｜6 个头平均,AUC·宏平均｜6 个头平均,True
+139,AUC·到期｜6 个头平均,AUC·到期｜6 个头平均,True
+140,AUC·到期｜6 个头平均,AUC·宏平均｜6 个头平均,False
+141,Brier score｜6 个头平均,AUC·到期｜6 个头平均,False
+142,Brier score｜6 个头平均,AUC·到期｜6 个头平均,False
+143,AUC·到期｜6 个头平均,AUC·到期｜6 个头平均,True
+144,AUC·到期｜6 个头平均,AUC·宏平均｜6 个头平均,False
+145,AUC·宏平均｜6 个头平均,Brier score｜6 个头平均,False
+146,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+147,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+148,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+149,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+150,Brier score｜6 个头平均,AUC·到期｜6 个头平均,False
+151,AUC·到期｜6 个头平均,AUC·宏平均｜6 个头平均,False
+152,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+153,AUC·到期｜6 个头平均,AUC·宏平均｜6 个头平均,False
+154,AUC·宏平均｜6 个头平均,AUC·宏平均｜6 个头平均,True
+155,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+156,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+157,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+158,AUC·宏平均｜6 个头平均,AUC·宏平均｜6 个头平均,True
+159,AUC·宏平均｜6 个头平均,AUC·宏平均｜6 个头平均,True
+160,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+161,AUC·宏平均｜6 个头平均,AUC·宏平均｜6 个头平均,True
+162,Brier score｜6 个头平均,AUC·到期｜6 个头平均,False
+163,AUC·到期｜6 个头平均,AUC·到期｜6 个头平均,True
+164,AUC·到期｜6 个头平均,AUC·到期｜6 个头平均,True
+165,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+166,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+167,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+168,AUC·到期｜6 个头平均,AUC·宏平均｜6 个头平均,False
+169,AUC·到期｜6 个头平均,AUC·宏平均｜6 个头平均,False
+170,Brier score｜6 个头平均,AUC·到期｜6 个头平均,False
+171,AUC·宏平均｜6 个头平均,AUC·宏平均｜6 个头平均,True
+172,AUC·到期｜6 个头平均,AUC·到期｜6 个头平均,True
+173,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+174,AUC·宏平均｜6 个头平均,AUC·宏平均｜6 个头平均,True
+175,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+176,AUC·到期｜6 个头平均,AUC·宏平均｜6 个头平均,False
+177,AUC·宏平均｜6 个头平均,AUC·宏平均｜6 个头平均,True
+178,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+179,AUC·到期｜6 个头平均,AUC·到期｜6 个头平均,True
+180,Brier score｜6 个头平均,AUC·到期｜6 个头平均,False
+181,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+182,Brier score｜6 个头平均,AUC·到期｜6 个头平均,False
+183,AUC·宏平均｜6 个头平均,AUC·宏平均｜6 个头平均,True
+184,AUC·到期｜6 个头平均,Brier score｜6 个头平均,False
+185,AUC·到期｜6 个头平均,AUC·宏平均｜6 个头平均,False
+186,AUC·到期｜6 个头平均,AUC·宏平均｜6 个头平均,False
+187,Brier score｜6 个头平均,AUC·宏平均｜6 个头平均,False
+188,AUC·宏平均｜6 个头平均,AUC·宏平均｜6 个头平均,True
+189,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+190,AUC·宏平均｜6 个头平均,Brier score｜6 个头平均,False
+191,AUC·到期｜6 个头平均,AUC·宏平均｜6 个头平均,False
+192,AUC·宏平均｜6 个头平均,Brier score｜6 个头平均,False
+193,AUC·到期｜6 个头平均,AUC·宏平均｜6 个头平均,False
+194,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+195,AUC·宏平均｜6 个头平均,AUC·到期｜6 个头平均,False
+196,Brier score｜6 个头平均,AUC·宏平均｜6 个头平均,False
+197,AUC·到期｜6 个头平均,AUC·宏平均｜6 个头平均,False
+198,AUC·到期｜6 个头平均,AUC·宏平均｜6 个头平均,False
+199,AUC·到期｜6 个头平均,AUC·宏平均｜6 个头平均,False

@@ -1,0 +1,503 @@
+2026-12-01 10:05:06.408694: I metal_plugin/src/device/metal_device.cc:1154] Metal device set to: Apple M4 Pro
+2026-12-01 10:05:06.408815: I metal_plugin/src/device/metal_device.cc:296] systemMemory: 24.00 GB
+2026-12-01 10:05:06.408830: I metal_plugin/src/device/metal_device.cc:313] maxCacheSize: 8.88 GB
+2026-12-01 10:05:06.408853: I tensorflow/core/common_runtime/pluggable_device/pluggable_device_factory.cc:305] Could not identify NUMA node of platform GPU ID 0, defaulting to 0. Your kernel may not have been built with NUMA support.
+2026-12-01 10:05:06.408872: I tensorflow/core/common_runtime/pluggable_device/pluggable_device_factory.cc:271] Created TensorFlow device (/job:localhost/replica:0/task:0/device:GPU:0 with 0 MB memory) -> physical PluggableDevice (device: 0, name: METAL, pci bus id: <undefined>)
+2026-12-01 10:05:07.214805: I tensorflow/core/grappler/optimizers/custom_graph_optimizer_registry.cc:117] Plugin optimizer for device_type GPU is enabled.
+[lstm] base seed 42: best step 300/2715 val1 loss 1.0193 primary 0.0305 (43s)
+[lstm] base seed 43: best step 200/2715 val1 loss 1.0198 primary 0.0300 (43s)
+[lstm] base seed 44: best step 300/2715 val1 loss 1.0203 primary 0.0295 (45s)
+[lstm] dropout0.1 seed 42: best step 300/2715 val1 loss 1.0213 primary 0.0286 (45s)
+[lstm] dropout0.1 seed 43: best step 200/2715 val1 loss 1.0209 primary 0.0290 (46s)
+[lstm] dropout0.1 seed 44: best step 300/2715 val1 loss 1.0206 primary 0.0293 (46s)
+[lstm] dropout0.2 seed 42: best step 300/2715 val1 loss 1.0204 primary 0.0294 (45s)
+[lstm] dropout0.2 seed 43: best step 200/2715 val1 loss 1.0205 primary 0.0294 (46s)
+[lstm] dropout0.2 seed 44: best step 300/2715 val1 loss 1.0198 primary 0.0300 (46s)
+[lstm] dropout0.3 seed 42: best step 300/2715 val1 loss 1.0198 primary 0.0300 (47s)
+[lstm] dropout0.3 seed 43: best step 600/2715 val1 loss 1.0194 primary 0.0304 (46s)
+[lstm] dropout0.3 seed 44: best step 300/2715 val1 loss 1.0192 primary 0.0306 (46s)
+[lstm] dropout0.5 seed 42: best step 300/2715 val1 loss 1.0196 primary 0.0302 (45s)
+[lstm] dropout0.5 seed 43: best step 600/2715 val1 loss 1.0169 primary 0.0327 (46s)
+[lstm] dropout0.5 seed 44: best step 300/2715 val1 loss 1.0186 primary 0.0311 (47s)
+[lstm] sdrop0.1 seed 42: best step 300/2715 val1 loss 1.0215 primary 0.0283 (47s)
+[lstm] sdrop0.1 seed 43: best step 600/2715 val1 loss 1.0176 primary 0.0321 (45s)
+[lstm] sdrop0.1 seed 44: best step 700/2715 val1 loss 1.0197 primary 0.0301 (45s)
+[lstm] sdrop0.2 seed 42: best step 600/2715 val1 loss 1.0204 primary 0.0294 (46s)
+[lstm] sdrop0.2 seed 43: best step 600/2715 val1 loss 1.0172 primary 0.0325 (47s)
+[lstm] sdrop0.2 seed 44: best step 700/2715 val1 loss 1.0184 primary 0.0314 (46s)
+[lstm] sdrop0.3 seed 42: best step 1700/2715 val1 loss 1.0184 primary 0.0313 (46s)
+[lstm] sdrop0.3 seed 43: best step 1300/2715 val1 loss 1.0175 primary 0.0322 (47s)
+[lstm] sdrop0.3 seed 44: best step 1200/2715 val1 loss 1.0162 primary 0.0335 (46s)
+[lstm] adamw0.01 seed 42: best step 300/2715 val1 loss 1.0193 primary 0.0305 (48s)
+[lstm] adamw0.01 seed 43: best step 200/2715 val1 loss 1.0198 primary 0.0300 (47s)
+[lstm] adamw0.01 seed 44: best step 300/2715 val1 loss 1.0203 primary 0.0295 (48s)
+[lstm] adamw0.1 seed 42: best step 300/2715 val1 loss 1.0191 primary 0.0306 (48s)
+[lstm] adamw0.1 seed 43: best step 200/2715 val1 loss 1.0197 primary 0.0301 (47s)
+[lstm] adamw0.1 seed 44: best step 300/2715 val1 loss 1.0202 primary 0.0296 (49s)
+[lstm] adamw1 seed 42: best step 700/2715 val1 loss 1.0172 primary 0.0325 (47s)
+[lstm] adamw1 seed 43: best step 600/2715 val1 loss 1.0180 primary 0.0317 (47s)
+[lstm] adamw1 seed 44: best step 600/2715 val1 loss 1.0184 primary 0.0313 (47s)
+[lstm] l21e-05 seed 42: best step 300/2715 val1 loss 1.0193 primary 0.0305 (49s)
+[lstm] l21e-05 seed 43: best step 200/2715 val1 loss 1.0198 primary 0.0300 (49s)
+[lstm] l21e-05 seed 44: best step 300/2715 val1 loss 1.0203 primary 0.0295 (49s)
+[lstm] l20.0001 seed 42: best step 300/2715 val1 loss 1.0192 primary 0.0306 (53s)
+[lstm] l20.0001 seed 43: best step 200/2715 val1 loss 1.0195 primary 0.0303 (53s)
+[lstm] l20.0001 seed 44: best step 300/2715 val1 loss 1.0202 primary 0.0296 (48s)
+  lstm l20.001 seed 42: best at last step 2715, rerun with 5430 steps
+[lstm] l20.001 seed 42: best step 3500/5430 val1 loss 1.0153 primary 0.0343 (97s)
+[lstm] l20.001 seed 43: best step 600/2715 val1 loss 1.0164 primary 0.0333 (48s)
+[lstm] l20.001 seed 44: best step 1200/2715 val1 loss 1.0157 primary 0.0339 (49s)
+[lstm] noise0.05 seed 42: best step 300/2715 val1 loss 1.0234 primary 0.0266 (46s)
+[lstm] noise0.05 seed 43: best step 400/2715 val1 loss 1.0208 primary 0.0290 (45s)
+[lstm] noise0.05 seed 44: best step 300/2715 val1 loss 1.0216 primary 0.0282 (47s)
+[lstm] noise0.1 seed 42: best step 300/2715 val1 loss 1.0233 primary 0.0267 (48s)
+[lstm] noise0.1 seed 43: best step 400/2715 val1 loss 1.0207 primary 0.0291 (45s)
+[lstm] noise0.1 seed 44: best step 300/2715 val1 loss 1.0215 primary 0.0283 (47s)
+[lstm] noise0.2 seed 42: best step 300/2715 val1 loss 1.0230 primary 0.0270 (48s)
+[lstm] noise0.2 seed 43: best step 400/2715 val1 loss 1.0206 primary 0.0293 (47s)
+[lstm] noise0.2 seed 44: best step 300/2715 val1 loss 1.0213 primary 0.0286 (46s)
+[lstm] ema0.99 seed 42: best step 400/2715 val1 loss 1.0196 primary 0.0301 (51s)
+[lstm] ema0.99 seed 43: best step 400/2715 val1 loss 1.0198 primary 0.0299 (51s)
+[lstm] ema0.99 seed 44: best step 400/2715 val1 loss 1.0205 primary 0.0293 (52s)
+[lstm] ema0.999 seed 42: best step 1500/2715 val1 loss 1.0269 primary 0.0232 (50s)
+[lstm] ema0.999 seed 43: best step 1500/2715 val1 loss 1.0264 primary 0.0237 (51s)
+[lstm] ema0.999 seed 44: best step 1500/2715 val1 loss 1.0257 primary 0.0244 (51s)
+[lstm] adamw1+dropout0.5+l20.001+sdrop0.3 seed 42: best step 1600/2715 val1 loss 1.0191 primary 0.0307 (54s)
+[lstm] adamw1+dropout0.5+l20.001+sdrop0.3 seed 43: best step 2100/2715 val1 loss 1.0190 primary 0.0307 (54s)
+[lstm] adamw1+dropout0.5+l20.001+sdrop0.3 seed 44: best step 1200/2715 val1 loss 1.0190 primary 0.0308 (53s)
+{
+ "base_mean": 0.029982943652281824,
+ "base_sd": 0.0004959917404615903,
+ "rows": [
+  {
+   "step": 1,
+   "method": "dropout",
+   "value": 0.1,
+   "config": "dropout0.1",
+   "delta": -0.0010399834044279403,
+   "verdict": "有害",
+   "mean": 0.028942960247853883
+  },
+  {
+   "step": 1,
+   "method": "dropout",
+   "value": 0.2,
+   "config": "dropout0.2",
+   "delta": -0.00037572270443481104,
+   "verdict": "没用",
+   "mean": 0.029607220947847013
+  },
+  {
+   "step": 1,
+   "method": "dropout",
+   "value": 0.3,
+   "config": "dropout0.3",
+   "delta": 0.0003638618416011673,
+   "verdict": "没用",
+   "mean": 0.03034680549388299
+  },
+  {
+   "step": 1,
+   "method": "dropout",
+   "value": 0.5,
+   "config": "dropout0.5",
+   "delta": 0.001361348552961765,
+   "verdict": "有用",
+   "mean": 0.03134429220524359
+  },
+  {
+   "step": 1,
+   "method": "sdrop",
+   "value": 0.1,
+   "config": "sdrop0.1",
+   "delta": 0.00021227669038871924,
+   "verdict": "没用",
+   "mean": 0.030195220342670543
+  },
+  {
+   "step": 1,
+   "method": "sdrop",
+   "value": 0.2,
+   "config": "sdrop0.2",
+   "delta": 0.001092377491022322,
+   "verdict": "没用",
+   "mean": 0.031075321143304146
+  },
+  {
+   "step": 1,
+   "method": "sdrop",
+   "value": 0.3,
+   "config": "sdrop0.3",
+   "delta": 0.0023535370126603547,
+   "verdict": "有用",
+   "mean": 0.03233648066494218
+  },
+  {
+   "step": 1,
+   "method": "adamw",
+   "value": 0.01,
+   "config": "adamw0.01",
+   "delta": 1.5552189241912345e-05,
+   "verdict": "没用",
+   "mean": 0.029998495841523736
+  },
+  {
+   "step": 1,
+   "method": "adamw",
+   "value": 0.1,
+   "config": "adamw0.1",
+   "delta": 0.00014695709888408112,
+   "verdict": "没用",
+   "mean": 0.030129900751165905
+  },
+  {
+   "step": 1,
+   "method": "adamw",
+   "value": 1.0,
+   "config": "adamw1",
+   "delta": 0.0018530948225087898,
+   "verdict": "有用",
+   "mean": 0.031836038474790614
+  },
+  {
+   "step": 1,
+   "method": "l2",
+   "value": 1e-05,
+   "config": "l21e-05",
+   "delta": 2.6414995521483603e-05,
+   "verdict": "没用",
+   "mean": 0.030009358647803307
+  },
+  {
+   "step": 1,
+   "method": "l2",
+   "value": 0.0001,
+   "config": "l20.0001",
+   "delta": 0.00019104969659905838,
+   "verdict": "没用",
+   "mean": 0.030173993348880882
+  },
+  {
+   "step": 1,
+   "method": "l2",
+   "value": 0.001,
+   "config": "l20.001",
+   "delta": 0.0038252646031047,
+   "verdict": "有用",
+   "mean": 0.033808208255386524
+  },
+  {
+   "step": 1,
+   "method": "noise",
+   "value": 0.05,
+   "config": "noise0.05",
+   "delta": -0.0020321031602921202,
+   "verdict": "有害",
+   "mean": 0.027950840491989704
+  },
+  {
+   "step": 1,
+   "method": "noise",
+   "value": 0.1,
+   "config": "noise0.1",
+   "delta": -0.0019312455324848633,
+   "verdict": "有害",
+   "mean": 0.02805169811979696
+  },
+  {
+   "step": 1,
+   "method": "noise",
+   "value": 0.2,
+   "config": "noise0.2",
+   "delta": -0.0017084588080202266,
+   "verdict": "有害",
+   "mean": 0.028274484844261597
+  },
+  {
+   "step": 1,
+   "method": "ema",
+   "value": 0.99,
+   "config": "ema0.99",
+   "delta": -0.00019756331139137231,
+   "verdict": "没用",
+   "mean": 0.02978538034089045
+  },
+  {
+   "step": 1,
+   "method": "ema",
+   "value": 0.999,
+   "config": "ema0.999",
+   "delta": -0.006209736325906545,
+   "verdict": "有害",
+   "mean": 0.02377320732637528
+  },
+  {
+   "step": 2,
+   "method": "combo",
+   "value": null,
+   "config": "adamw1+dropout0.5+l20.001+sdrop0.3",
+   "delta": 0.0007356581229543135,
+   "verdict": "没用",
+   "beats_best_single_by": -0.0030896064801503864,
+   "mean": 0.030718601775236137
+  }
+ ],
+ "ensemble": {
+  "base": {
+   "ensemble_of_3": 0.032603425600734835,
+   "single_mean": 0.029982943652281824
+  },
+  "l20.001": {
+   "ensemble_of_3": 0.036662740723565235,
+   "single_mean": 0.033808208255386524
+  }
+ }
+}
+[conv1d] base seed 42: best step 500/2715 val1 loss 1.0301 primary 0.0203 (33s)
+[conv1d] base seed 43: best step 400/2715 val1 loss 1.0274 primary 0.0228 (34s)
+[conv1d] base seed 44: best step 700/2715 val1 loss 1.0300 primary 0.0203 (34s)
+[conv1d] dropout0.1 seed 42: best step 300/2715 val1 loss 1.0282 primary 0.0221 (35s)
+[conv1d] dropout0.1 seed 43: best step 600/2715 val1 loss 1.0270 primary 0.0232 (35s)
+[conv1d] dropout0.1 seed 44: best step 1000/2715 val1 loss 1.0267 primary 0.0235 (35s)
+[conv1d] dropout0.2 seed 42: best step 500/2715 val1 loss 1.0283 primary 0.0220 (36s)
+[conv1d] dropout0.2 seed 43: best step 600/2715 val1 loss 1.0271 primary 0.0231 (33s)
+[conv1d] dropout0.2 seed 44: best step 1000/2715 val1 loss 1.0259 primary 0.0242 (34s)
+[conv1d] dropout0.3 seed 42: best step 500/2715 val1 loss 1.0284 primary 0.0218 (34s)
+[conv1d] dropout0.3 seed 43: best step 1300/2715 val1 loss 1.0272 primary 0.0231 (34s)
+[conv1d] dropout0.3 seed 44: best step 1000/2715 val1 loss 1.0252 primary 0.0249 (36s)
+[conv1d] dropout0.5 seed 42: best step 800/2715 val1 loss 1.0281 primary 0.0222 (35s)
+[conv1d] dropout0.5 seed 43: best step 600/2715 val1 loss 1.0283 primary 0.0219 (33s)
+[conv1d] dropout0.5 seed 44: best step 1000/2715 val1 loss 1.0250 primary 0.0251 (34s)
+[conv1d] sdrop0.1 seed 42: best step 600/2715 val1 loss 1.0279 primary 0.0223 (32s)
+[conv1d] sdrop0.1 seed 43: best step 600/2715 val1 loss 1.0256 primary 0.0245 (34s)
+[conv1d] sdrop0.1 seed 44: best step 1000/2715 val1 loss 1.0245 primary 0.0255 (33s)
+[conv1d] sdrop0.2 seed 42: best step 1900/2715 val1 loss 1.0258 primary 0.0243 (33s)
+[conv1d] sdrop0.2 seed 43: best step 700/2715 val1 loss 1.0266 primary 0.0236 (34s)
+[conv1d] sdrop0.2 seed 44: best step 1000/2715 val1 loss 1.0246 primary 0.0255 (33s)
+[conv1d] sdrop0.3 seed 42: best step 1900/2715 val1 loss 1.0271 primary 0.0230 (32s)
+[conv1d] sdrop0.3 seed 43: best step 1700/2715 val1 loss 1.0283 primary 0.0220 (33s)
+[conv1d] sdrop0.3 seed 44: best step 1000/2715 val1 loss 1.0268 primary 0.0234 (32s)
+[conv1d] adamw0.01 seed 42: best step 500/2715 val1 loss 1.0299 primary 0.0205 (34s)
+[conv1d] adamw0.01 seed 43: best step 400/2715 val1 loss 1.0273 primary 0.0229 (33s)
+[conv1d] adamw0.01 seed 44: best step 700/2715 val1 loss 1.0298 primary 0.0205 (36s)
+[conv1d] adamw0.1 seed 42: best step 500/2715 val1 loss 1.0296 primary 0.0207 (35s)
+[conv1d] adamw0.1 seed 43: best step 400/2715 val1 loss 1.0274 primary 0.0228 (37s)
+[conv1d] adamw0.1 seed 44: best step 700/2715 val1 loss 1.0287 primary 0.0215 (35s)
+[conv1d] adamw1 seed 42: best step 1100/2715 val1 loss 1.0239 primary 0.0262 (33s)
+[conv1d] adamw1 seed 43: best step 700/2715 val1 loss 1.0253 primary 0.0248 (34s)
+[conv1d] adamw1 seed 44: best step 1000/2715 val1 loss 1.0253 primary 0.0248 (32s)
+[conv1d] l21e-05 seed 42: best step 600/2715 val1 loss 1.0302 primary 0.0201 (33s)
+[conv1d] l21e-05 seed 43: best step 400/2715 val1 loss 1.0273 primary 0.0229 (33s)
+[conv1d] l21e-05 seed 44: best step 700/2715 val1 loss 1.0292 primary 0.0211 (34s)
+[conv1d] l20.0001 seed 42: best step 1000/2715 val1 loss 1.0280 primary 0.0222 (35s)
+[conv1d] l20.0001 seed 43: best step 700/2715 val1 loss 1.0265 primary 0.0237 (36s)
+[conv1d] l20.0001 seed 44: best step 1000/2715 val1 loss 1.0263 primary 0.0238 (35s)
+[conv1d] l20.001 seed 42: best step 2000/2715 val1 loss 1.0221 primary 0.0279 (36s)
+[conv1d] l20.001 seed 43: best step 2200/2715 val1 loss 1.0230 primary 0.0271 (33s)
+[conv1d] l20.001 seed 44: best step 2300/2715 val1 loss 1.0214 primary 0.0285 (33s)
+[conv1d] noise0.05 seed 42: best step 300/2715 val1 loss 1.0279 primary 0.0223 (33s)
+[conv1d] noise0.05 seed 43: best step 400/2715 val1 loss 1.0262 primary 0.0239 (33s)
+[conv1d] noise0.05 seed 44: best step 400/2715 val1 loss 1.0273 primary 0.0229 (34s)
+[conv1d] noise0.1 seed 42: best step 300/2715 val1 loss 1.0280 primary 0.0222 (34s)
+[conv1d] noise0.1 seed 43: best step 400/2715 val1 loss 1.0266 primary 0.0236 (34s)
+[conv1d] noise0.1 seed 44: best step 400/2715 val1 loss 1.0271 primary 0.0231 (34s)
+[conv1d] noise0.2 seed 42: best step 600/2715 val1 loss 1.0281 primary 0.0222 (35s)
+[conv1d] noise0.2 seed 43: best step 400/2715 val1 loss 1.0274 primary 0.0228 (33s)
+[conv1d] noise0.2 seed 44: best step 1000/2715 val1 loss 1.0264 primary 0.0237 (34s)
+[conv1d] ema0.99 seed 42: best step 600/2715 val1 loss 1.0270 primary 0.0232 (37s)
+[conv1d] ema0.99 seed 43: best step 600/2715 val1 loss 1.0251 primary 0.0250 (37s)
+[conv1d] ema0.99 seed 44: best step 700/2715 val1 loss 1.0273 primary 0.0229 (37s)
+[conv1d] ema0.999 seed 42: best step 1700/2715 val1 loss 1.0312 primary 0.0192 (37s)
+[conv1d] ema0.999 seed 43: best step 1700/2715 val1 loss 1.0294 primary 0.0209 (37s)
+[conv1d] ema0.999 seed 44: best step 1500/2715 val1 loss 1.0352 primary 0.0153 (37s)
+[conv1d] adamw1+dropout0.3+ema0.99+l20.001+noise0.05+sdrop0.2 seed 42: best step 1900/2715 val1 loss 1.0337 primary 0.0168 (45s)
+[conv1d] adamw1+dropout0.3+ema0.99+l20.001+noise0.05+sdrop0.2 seed 43: best step 2600/2715 val1 loss 1.0338 primary 0.0167 (44s)
+[conv1d] adamw1+dropout0.3+ema0.99+l20.001+noise0.05+sdrop0.2 seed 44: best step 2000/2715 val1 loss 1.0332 primary 0.0173 (45s)
+{
+ "base_mean": 0.021119237580908053,
+ "base_sd": 0.0014462887463152442,
+ "rows": [
+  {
+   "step": 1,
+   "method": "dropout",
+   "value": 0.1,
+   "config": "dropout0.1",
+   "delta": 0.0018066617107734481,
+   "verdict": "有用",
+   "mean": 0.0229258992916815
+  },
+  {
+   "step": 1,
+   "method": "dropout",
+   "value": 0.2,
+   "config": "dropout0.2",
+   "delta": 0.0019753588052385043,
+   "verdict": "有用",
+   "mean": 0.023094596386146558
+  },
+  {
+   "step": 1,
+   "method": "dropout",
+   "value": 0.3,
+   "config": "dropout0.3",
+   "delta": 0.002130276330049141,
+   "verdict": "有用",
+   "mean": 0.023249513910957195
+  },
+  {
+   "step": 1,
+   "method": "dropout",
+   "value": 0.5,
+   "config": "dropout0.5",
+   "delta": 0.0019428345258300367,
+   "verdict": "有用",
+   "mean": 0.02306207210673809
+  },
+  {
+   "step": 1,
+   "method": "sdrop",
+   "value": 0.1,
+   "config": "sdrop0.1",
+   "delta": 0.002996669305164446,
+   "verdict": "有用",
+   "mean": 0.0241159068860725
+  },
+  {
+   "step": 1,
+   "method": "sdrop",
+   "value": 0.2,
+   "config": "sdrop0.2",
+   "delta": 0.0033173171324332763,
+   "verdict": "有用",
+   "mean": 0.02443655471334133
+  },
+  {
+   "step": 1,
+   "method": "sdrop",
+   "value": 0.3,
+   "config": "sdrop0.3",
+   "delta": 0.001680042942973324,
+   "verdict": "有用",
+   "mean": 0.022799280523881377
+  },
+  {
+   "step": 1,
+   "method": "adamw",
+   "value": 0.01,
+   "config": "adamw0.01",
+   "delta": 0.00016560964027066,
+   "verdict": "没用",
+   "mean": 0.021284847221178713
+  },
+  {
+   "step": 1,
+   "method": "adamw",
+   "value": 0.1,
+   "config": "adamw0.1",
+   "delta": 0.000579337746239892,
+   "verdict": "没用",
+   "mean": 0.021698575327147945
+  },
+  {
+   "step": 1,
+   "method": "adamw",
+   "value": 1.0,
+   "config": "adamw1",
+   "delta": 0.004162045551417214,
+   "verdict": "有用",
+   "mean": 0.025281283132325267
+  },
+  {
+   "step": 1,
+   "method": "l2",
+   "value": 1e-05,
+   "config": "l21e-05",
+   "delta": 0.0002513803599988908,
+   "verdict": "没用",
+   "mean": 0.021370617940906944
+  },
+  {
+   "step": 1,
+   "method": "l2",
+   "value": 0.0001,
+   "config": "l20.0001",
+   "delta": 0.0021119568695770127,
+   "verdict": "有用",
+   "mean": 0.023231194450485066
+  },
+  {
+   "step": 1,
+   "method": "l2",
+   "value": 0.001,
+   "config": "l20.001",
+   "delta": 0.006703527447892467,
+   "verdict": "有用",
+   "mean": 0.02782276502880052
+  },
+  {
+   "step": 1,
+   "method": "noise",
+   "value": 0.05,
+   "config": "noise0.05",
+   "delta": 0.0019204386331937093,
+   "verdict": "有用",
+   "mean": 0.023039676214101763
+  },
+  {
+   "step": 1,
+   "method": "noise",
+   "value": 0.1,
+   "config": "noise0.1",
+   "delta": 0.0018477748915501947,
+   "verdict": "有用",
+   "mean": 0.022967012472458248
+  },
+  {
+   "step": 1,
+   "method": "noise",
+   "value": 0.2,
+   "config": "noise0.2",
+   "delta": 0.001789275611240461,
+   "verdict": "有用",
+   "mean": 0.022908513192148514
+  },
+  {
+   "step": 1,
+   "method": "ema",
+   "value": 0.99,
+   "config": "ema0.99",
+   "delta": 0.0025728576897723378,
+   "verdict": "有用",
+   "mean": 0.02369209527068039
+  },
+  {
+   "step": 1,
+   "method": "ema",
+   "value": 0.999,
+   "config": "ema0.999",
+   "delta": -0.002627439126403907,
+   "verdict": "有害",
+   "mean": 0.018491798454504146
+  },
+  {
+   "step": 2,
+   "method": "combo",
+   "value": null,
+   "config": "adamw1+dropout0.3+ema0.99+l20.001+noise0.05+sdrop0.2",
+   "delta": -0.004203099041947399,
+   "verdict": "有害",
+   "beats_best_single_by": -0.010906626489839866,
+   "mean": 0.016916138538960655
+  }
+ ],
+ "ensemble": {
+  "base": {
+   "ensemble_of_3": 0.024633930873334726,
+   "single_mean": 0.021119237580908053
+  },
+  "l20.001": {
+   "ensemble_of_3": 0.029244128091933757,
+   "single_mean": 0.02782276502880052
+  }
+ }
+}

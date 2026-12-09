@@ -1,0 +1,36 @@
+2026-12-01 11:31:35.447902: I metal_plugin/src/device/metal_device.cc:1154] Metal device set to: Apple M4 Pro
+2026-12-01 11:31:35.448069: I metal_plugin/src/device/metal_device.cc:296] systemMemory: 24.00 GB
+2026-12-01 11:31:35.448088: I metal_plugin/src/device/metal_device.cc:313] maxCacheSize: 8.88 GB
+2026-12-01 11:31:35.448117: I tensorflow/core/common_runtime/pluggable_device/pluggable_device_factory.cc:305] Could not identify NUMA node of platform GPU ID 0, defaulting to 0. Your kernel may not have been built with NUMA support.
+2026-12-01 11:31:35.448138: I tensorflow/core/common_runtime/pluggable_device/pluggable_device_factory.cc:271] Created TensorFlow device (/job:localhost/replica:0/task:0/device:GPU:0 with 0 MB memory) -> physical PluggableDevice (device: 0, name: METAL, pci bus id: <undefined>)
+2026-12-01 11:31:36.272501: I tensorflow/core/grappler/optimizers/custom_graph_optimizer_registry.cc:117] Plugin optimizer for device_type GPU is enabled.
+  lstm l20.003 seed 42: best at last step 2715, rerun with 5430 steps
+[lstm] l20.003 seed 42: best step 2700/5430 val1 loss 1.0173 primary 0.0324 (90s)
+[lstm] l20.003 seed 43: best step 2100/2715 val1 loss 1.0185 primary 0.0312 (47s)
+  lstm l20.003 seed 44: best at last step 2715, rerun with 5430 steps
+[lstm] l20.003 seed 44: best step 3900/5430 val1 loss 1.0166 primary 0.0330 (91s)
+  lstm l20.01 seed 42: best at last step 2715, rerun with 5430 steps
+[lstm] l20.01 seed 42: best step 5100/5430 val1 loss 1.0185 primary 0.0313 (91s)
+[lstm] l20.01 seed 43: best step 2200/2715 val1 loss 1.0220 primary 0.0279 (48s)
+  lstm l20.01 seed 44: best at last step 2715, rerun with 5430 steps
+[lstm] l20.01 seed 44: best step 4500/5430 val1 loss 1.0173 primary 0.0323 (99s)
+[lstm] adamw3 seed 42: best step 2300/2715 val1 loss 1.0171 primary 0.0326 (49s)
+[lstm] adamw3 seed 43: best step 600/2715 val1 loss 1.0177 primary 0.0320 (47s)
+[lstm] adamw3 seed 44: best step 1200/2715 val1 loss 1.0176 primary 0.0321 (47s)
+[lstm] adamw10 seed 42: best step 1100/2715 val1 loss 1.0236 primary 0.0263 (47s)
+[lstm] adamw10 seed 43: best step 600/2715 val1 loss 1.0232 primary 0.0267 (48s)
+[lstm] adamw10 seed 44: best step 1200/2715 val1 loss 1.0238 primary 0.0262 (46s)
+  conv1d l20.003 seed 42: best at last step 2715, rerun with 5430 steps
+[conv1d] l20.003 seed 42: best step 5200/5430 val1 loss 1.0312 primary 0.0192 (66s)
+[conv1d] l20.003 seed 43: best step 2500/2715 val1 loss 1.0325 primary 0.0180 (35s)
+[conv1d] l20.003 seed 44: best step 2300/2715 val1 loss 1.0317 primary 0.0187 (35s)
+[conv1d] l20.01 seed 42: best step 300/2715 val1 loss 1.0383 primary 0.0124 (34s)
+[conv1d] l20.01 seed 43: best step 2100/2715 val1 loss 1.0395 primary 0.0112 (34s)
+[conv1d] l20.01 seed 44: best step 1000/2715 val1 loss 1.0389 primary 0.0118 (34s)
+[conv1d] adamw3 seed 42: best step 1100/2715 val1 loss 1.0233 primary 0.0267 (35s)
+[conv1d] adamw3 seed 43: best step 2600/2715 val1 loss 1.0259 primary 0.0242 (3916s)
+[conv1d] adamw3 seed 44: best step 2300/2715 val1 loss 1.0236 primary 0.0264 (431s)
+  conv1d adamw10 seed 42: best at last step 2715, rerun with 5430 steps
+[conv1d] adamw10 seed 42: best step 3300/5430 val1 loss 1.0319 primary 0.0185 (64s)
+[conv1d] adamw10 seed 43: best step 700/2715 val1 loss 1.0331 primary 0.0173 (34s)
+[conv1d] adamw10 seed 44: best step 1000/2715 val1 loss 1.0315 primary 0.0189 (33s)
