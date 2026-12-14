@@ -14,8 +14,9 @@ import json, os
 import numpy as np
 import pandas as pd
 from gold_dl.config import CFG, path, save_run_config
+from gold_dl.mbp1 import batch_dirs
 from gold_dl.indicators import atr, safe_div
-from gold_dl.timeutil import bj_to_et, trade_date
+from gold_dl.timeutil import BJ as LOCAL_TZ, bj_to_et, split_time, trade_date
 
 D = path("processed")
 OUT = path("features")
@@ -157,7 +158,7 @@ add(F, "spread_atr", spread_usd / atr_usd_f, G,
 
 # --- 时间 ---
 G = "时间"
-idx_tz = idx.tz_localize("Asia/Shanghai")
+idx_tz = idx.tz_localize(LOCAL_TZ)   # 本地时区见 config.yaml data.time_zone
 et = idx_tz.tz_convert("America/New_York")
 ldn = idx_tz.tz_convert("Europe/London")
 mod_et = pd.Series(et.hour * 60 + et.minute, index=idx)
@@ -179,8 +180,15 @@ add(F, "sess_asia", (~ldn_on & ~ny_on).astype(int), G, "其他时段（以亚洲
 G = "成交量"
 add(F, "relvol_60", vol / vol.shift(1).rolling(60).mean(), G, "第 t 分钟成交量 / 之前 60 根 K 线的平均成交量")
 
+# --- 宏观（可选）：config.yaml 的 paths 里设了 macro 才加，数据与对齐规则见 gold_dl/macro.py ---
+if "macro" in CFG["paths"]:
+    from gold_dl.macro import G as G_MACRO, macro_features
+    for nm, v, desc in macro_features(idx, path("macro")):
+        add(F, nm, v, G_MACRO, desc)
+
 # Databento 的数据质量标记是事后按整天给出的，不作为特征，只作为筛选用的列（flag_degraded_day）
-cond = json.load(open(path("mbp1_batch", "condition.json")))
+# 几个下载文件夹（往前补下的更早数据）时，把各自的 condition.json 合在一起
+cond = [x for d in batch_dirs() for x in json.load(open(d / "condition.json"))]
 bad = {x["date"] for x in cond if x["condition"] != "available"}
 flag_degraded = pd.Series(idx_tz.tz_convert("UTC").strftime("%Y-%m-%d"), index=idx).isin(bad).astype(int)
 
@@ -213,8 +221,10 @@ roll_t = out.index[(out["instrument_id"] != out["instrument_id"].shift()).to_num
 nxt = np.searchsorted(roll_t.values, out.index.values, side="right")
 next_roll = pd.DatetimeIndex(np.where(nxt < len(roll_t), roll_t.values[np.minimum(nxt, len(roll_t) - 1)], np.datetime64("NaT")))
 pre_roll = np.asarray((next_roll - out.index) <= PRE_ROLL)   # 之后没有换月时为 NaT，比较结果为 False
-train_end = pd.Timestamp(CFG["split"]["val_start"]) - pd.Timedelta(minutes=CFG["split"]["gap_min"])   # 与标签的训练集相同
-fit_rows = (out.index < train_end) & (out["is_filled"] == 0).to_numpy() & ~np.asarray(pre_roll)
+train_end = split_time(CFG["split"], "val_start") - pd.Timedelta(minutes=CFG["split"]["gap_min"])   # 与标签的训练集相同
+# split.train_pre_end（可不设）：往前补下的更早数据（标签里的 train_pre）不参与拟合，拟合仍只用原训练集
+train_start = pd.Timestamp(CFG["split"].get("train_pre_end", "1900-01-01"))
+fit_rows = (out.index >= train_start) & (out.index < train_end) & (out["is_filled"] == 0).to_numpy() & ~np.asarray(pre_roll)
 
 # OFI 日内时段调整：时段键 = 开盘后第 k 分钟（k = 0–4，开盘 = 与上一根 K 线间隔 > 30 分钟，即每日休市或周末后）；
 # 其余分钟 = 100 + 美东时间所在的 30 分钟段。典型值只用训练集（与标签切分一致：前 70% 再去掉分界前 60 分钟）

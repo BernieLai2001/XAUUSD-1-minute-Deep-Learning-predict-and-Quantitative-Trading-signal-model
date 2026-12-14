@@ -19,6 +19,8 @@ CONTINUOUS = [
 assert len(CONTINUOUS) == 22 and len(KEEP_AS_IS) == 11
 
 f = pd.read_parquet(path("features", "features_1min_tailfix.parquet"))
+CONTINUOUS += [c for c in f.columns if c.startswith("m_")]   # 宏观特征（可选，见 gold_dl/macro.py）也做标准化
+
 lab = pd.read_parquet(path("labels", "labels_default.parquet"), columns=["split", "pre_roll"]).reindex(f.index)
 split = lab["split"].astype(str)
 sample = (f["is_filled"] == 0) & (lab["pre_roll"] == 0)

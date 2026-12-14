@@ -27,7 +27,8 @@ rows = []
 for c in LOG_THEN_CLIP + CLIP_ONLY:
     x = f[c]
     if c in LOG_THEN_CLIP:
-        assert (x[f["is_filled"] == 0].dropna() > 0).all(), f"{c} 在有成交的分钟里有非正数，不能取对数"
+        # 只检查样本行（有成交、不在换月前几天）；换月前旧合约成交稀少，偶尔 ATR = 0，那些行不作为样本，取对数时按 LOG_FLOOR 处理
+        assert (x[sample].dropna() > 0).all(), f"{c} 在样本行里有非正数，不能取对数"
         x = np.log(x.clip(lower=LOG_FLOOR))
     lo, hi = x[train].quantile([LOWER_Q, UPPER_Q])
     out[c] = x.clip(lo, hi)

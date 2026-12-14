@@ -79,3 +79,25 @@ venv/
 
 # M5 predictions saved as numpy arrays (large, local only)
 *.npy
+
+# ---------- 12-12 reorganisation ----------
+# Course documents, personal files and papers (copyright): local only
+/文档/
+/文献/
+# Old wrong M4 result tables
+/results/m4/tables/_calibrated_wrong/
+/results/m4/tables/_uncalibrated_noise005/
+# Download logs
+/logs/
+# Experiments: push code, summaries and figures; per-run outputs, logs, data and backups stay local
+/实验/M5调参备份/
+/实验/**/runs/
+/实验/**/runs_lgbm/
+/实验/**/logs/
+/实验/**/data/
+/实验/**/smoke*/
+# Data builds: only configs and run scripts (data licence forbids redistribution)
+/数据构建/*/*
+!/数据构建/*/config.yaml
+!/数据构建/*/*.sh
+/报告/论文/

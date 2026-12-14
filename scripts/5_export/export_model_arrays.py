@@ -10,6 +10,7 @@ import numpy as np
 import pandas as pd
 from gold_dl.config import CFG, path, save_run_config
 from gold_dl.labels import HEADS
+from gold_dl.timeutil import BJ as LOCAL_TZ
 
 
 L = CFG["pipeline"]["lookback"]
@@ -19,7 +20,8 @@ LOG_FEATURES = CFG["features"]["log_then_clip"]
 
 f = pd.read_parquet(path("features", "features_1min_scaled.parquet"))
 feat_cols = [c for c in f.columns if c not in NON_FEAT]
-assert len(feat_cols) == 33, len(feat_cols)
+n_macro = sum(c.startswith("m_") for c in feat_cols)   # 宏观特征（可选，见 gold_dl/macro.py）
+assert len(feat_cols) - n_macro == 33, len(feat_cols)
 lab = pd.read_parquet(path("labels", "labels_default.parquet")).reindex(f.index)
 scaler = pd.read_csv(path("features", "scaler_params.csv"), index_col="feature")
 
@@ -34,11 +36,13 @@ base = (f["is_filled"] == 0).to_numpy() & (lab["pre_roll"] == 0).to_numpy() & wi
 split = lab["split"].astype(str).to_numpy()
 
 out = {"X_all": X, "seg_id": seg.astype(np.int32), "feature_names": np.array(feat_cols),
-       "head_names": np.array(HEADS), "time_ns": f.index.asi8,
+       "head_names": np.array(HEADS), "time_ns": f.index.asi8,   # 本地时间（config.yaml data.time_zone；新数据 = UTC）
+       "time_zone": np.array(LOCAL_TZ),
        "mean": scaler.reindex(feat_cols)["train_mean"].fillna(0).to_numpy(np.float32),
        "std": scaler.reindex(feat_cols)["train_std"].fillna(1).to_numpy(np.float32),
        "log_feature": np.isin(feat_cols, LOG_FEATURES)}
-for s in ["train", "val", "test"] + (["test_b"] if (split == "test_b").any() else []):
+for s in ((["train_pre"] if (split == "train_pre").any() else []) + ["train", "val", "test"]
+          + (["test_b"] if (split == "test_b").any() else [])):   # train_pre：往前补下的更早数据（见 gold_dl/labels.py）
     end = np.where(base & (split == s))[0]
     out[f"end_{s}"] = end.astype(np.int64)
     out[f"y_{s}"] = y[end]

@@ -1,0 +1,224 @@
+\documentclass{article}
+
+\usepackage[preprint]{neurips_2026}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsfonts}
+\usepackage{amsmath}
+\usepackage{nicefrac}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{tabularx}
+\usepackage{array}
+
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+\title{Predicting Short-Term Trend Continuation and Generating Cost-Aware Trading Signals from Minute-Level Gold Prices with Deep Learning: Milestone 5, Architecture Development and Tuning}
+
+% TODO: add the group number
+\author{%
+  Kaiyuan Lai \\
+  Northeastern University \\
+  \texttt{lai.kaiy@northeastern.edu} \\
+  Group \textbf{[number]}
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We predict whether a COMEX gold futures trade opened at a given minute hits take-profit first, stop-loss first, or times out within 15, 30 or 60 minutes (six long/short heads with three classes each), using 60 minutes of OHLCV and order-book features. The primary metric is the mean log-loss improvement over each head's class-share baseline; we kept it after re-running a ten-step metric selection on the training set alone, where it was chosen in 99\% of 200 random splits. M5 is unfinished. Of the planned eight tuning steps (input window, features, model settings, learning rate, batch size, regularization, data size, seeds), only the input window is done, for five models, with three seeds each. On the first validation half, a 15-minute window improves Conv1D from 0.0304 to 0.0340 $\pm$ 0.0006 and all 60 minutes improve the shallow network from 0.0344 to 0.0361 $\pm$ 0.0012, but LightGBM (0.0434) is still best. The pretrained model, Kronos-small, scores 0.0180 $\pm$ 0.0007 on the second validation half with its last two layers retrained, against 0.0038 $\pm$ 0.0005 from random initialization and 0.0393 $\pm$ 0.0004 for the M4 LightGBM. Pretraining is the clearest effect found so far. The main model, ablation, prediction time and GPU hours used are not yet available. At M6 we will finish tuning before choosing the final model.
+\end{abstract}
+
+\section{Changes Since M4}
+The data, features, labels, splits and evaluation protocol are as at M4: every choice is made on the first half of the validation set (val1, 19 trading days), the second half (val2) is used only for reporting, and test set B is untouched. Three things changed.
+
+(1) \emph{Primary metric.} At M4 the metric was justified by argument only. We re-selected it with a pre-registered procedure that uses only the training set: the last 19 trading days of the training set were held out, and 17 sets of predictions from fixed-setting models were scored against 49 candidate metrics. A candidate had to rank simulated predictions of known quality correctly, stay computable, not reward the naive model, and get worse when predictions were shuffled or noised. Among the survivors, it had to separate models most consistently over 1{,}000 day-level bootstraps. Log-loss improvement averaged over the six heads won (consistency 0.997, against 0.978 for the timeout AUC), and two halves of the held-out days chose the same winner in 198 of 200 random splits. The metric is therefore unchanged.
+
+(2) \emph{Overfitting.} The M4 deep baselines overfit after the first epoch. We tested six regularization methods at 22 levels one at a time (dropout before the output layer, dropping whole input features, L2, AdamW weight decay, Gaussian input noise and weight averaging), then all the helpful ones combined. An L2 penalty of $10^{-3}$ alone was best on val1, raising Conv1D from 0.0211 to 0.0278 and the LSTM from 0.0300 to 0.0338. Early stopping now checks val1 every 100 steps instead of every epoch (Section~4).
+
+(3) \emph{New baseline.} We added a shallow network (one dense layer of 64 units), so that each deep sequence model can be compared with a non-sequential network on the same inputs.
+
+\section{Experiment Plan and Budget}
+Each model is tuned in eight steps, changing one setting at a time and keeping everything else at the defaults in Table~\ref{tab:defaults}. The steps are: (1) which past minutes to use, (2) features, (3) model settings, (4) learning rate, (5) batch size, (6) regularization, (7) training data size and (8) seeds. A change counts as better only if the mean primary metric rises by more than 0.0010 \emph{and} every seed beats the reference mean; it counts as worse if the mean falls by more than 0.0010. Separately, a model predicts direction only if the lower bound of the 95\% day-bootstrap interval of its direction AUC is above 0.5. The direction AUC is the AUC of $p_\text{TP}/(p_\text{TP}+p_\text{SL})$ on trades that hit a barrier.
+
+Step 1 addresses an open question from M4: logistic regression and LightGBM only see 7 of the 60 minutes, while the deep models always saw all 60, and nobody knew whether that much history helps or adds noise. The pretrained-model experiment addresses the main M4 problem, that a weak signal and overfitting kept the deep models below LightGBM. A network pretrained on a large amount of price data might bring useful structure that our one year of data cannot teach.
+
+\emph{Budget.} At M4 we estimated 12.4 GPU hours for 53 runs, assuming at most 30 epochs per run on a Kaggle T4, within the 30-hour weekly quota. This estimate is now out of date. With L2, the lowest val1 loss arrives much later (LSTM: step 267 $\to$ 1{,}767; Conv1D: step 533 $\to$ 2{,}167). A bidirectional LSTM step is also about 20 times slower than a one-layer LSTM step, about 17 minutes per seed. The estimate has not yet been redone. A speed test on a Kaggle T4 trained about 310 epochs per hour in one process, slower than six parallel processes on our laptop (about 540 per hour). The bottleneck is the per-step overhead of the training loop, not the GPU itself. \textbf{GPU hours actually used were not recorded for each run, so we cannot report them.}
+
+\begin{table}[t]
+\caption{Default settings for the tuning steps. In step 1 only the first column varies (the current setting is listed last); every other column stays fixed as shown. All deep models use only course layers, Adam, cross-entropy masked to heads with a label, and the full training set.}
+\label{tab:defaults}
+\centering\small
+\begin{tabularx}{\textwidth}{@{}p{2.1cm}LLL@{}}
+\toprule
+Model & Past minutes tried in step 1 & Model settings & Overfitting control and stopping \\
+\midrule
+Logistic regression & current 1 / 5 points in 15 / 7 points in 59 & one 3-class model per head & L1, $C=0.01$; run to convergence (one run, no randomness) \\
+LightGBM & current 1 / 5 points in 15 / 7 points in 59 & $\le$63 leaves, depth 6, $\ge$2{,}000 samples per leaf, learning rate 0.03 & L2 = 10; 70\% features, 50\% samples per tree; stop after 500 rounds without a new val1 low \\
+Conv1D & 15 / 30 / 60 & 2 Conv1D layers (64 filters, width 5), global average pooling & L2 $10^{-3}$, no dropout; learning rate $10^{-3}$, batch 256 \\
+One-layer LSTM & 15 / 30 / 60 & 64 units & as Conv1D \\
+Shallow network & current 1 / 5 in 15 / all 60 / 7 in 59 & 1 dense layer, 64 units & as Conv1D \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Architectures Compared}
+\emph{Non-deep and simple deep models} are as at M4 \citep{ke2017lightgbm,hochreiter1997lstm}. Conv1D has 32{,}338 trainable parameters and the LSTM 26{,}258. The shallow network has 16{,}018 with the 7-point input (231 inputs) and 127{,}954 with all 60 minutes (1{,}980 inputs).
+
+\emph{Pretrained model: Kronos-small} \citep{shi2025kronos} is a decoder-only Transformer that its authors pretrained on candlestick (K-line) sequences from many financial markets. We use the authors' released weights (NeoQuasar/Kronos-small with Kronos-Tokenizer-base), downloaded by our code. The model input is the 60-minute OHLCV window, normalized per window and tokenized by the Kronos tokenizer. The hidden state at the last minute is fed to our own output layer, Linear($d_\text{model}$, 18), reshaped to $6\times3$, the same output as every other model. We trained two variants: (a) frozen trunk, training only the output layer; and (b) the last two Transformer layers retrained at learning rate $10^{-4}$, with the output layer at $10^{-3}$. Each variant was run with pretrained weights and, as a control, with the same architecture randomly initialized. Training used Adam, batch 256, gradient clipping at 3.0, at most 30 epochs and early stopping on val1 loss (patience 5 epochs). It then followed the M4 protocol: per-head temperature calibration on val1, threshold $\theta$ chosen on val1, three seeds. Kronos was chosen because it is, to our knowledge, the only openly released model pretrained on candlestick data, the same kind of input we have. \textbf{The Kaggle session closed before the output files were saved, so the trainable-parameter count, epochs run and time per epoch were lost. CPU prediction time and file size have not been measured.}
+
+\emph{Main model: CNN-BiLSTM.} \textbf{Not yet built or trained.}
+
+\section{Training Choices}
+\emph{Regularization:} L2 $10^{-3}$ on all deep-model weights, selected on val1 from 22 levels of six methods (Section~1). Dropout did not help once L2 was added.
+\emph{Normalization:} inputs keep the M3 standardization fitted on the training set; no batch normalization was tested.
+\emph{Data augmentation:} no label-changing augmentation, since each label is set by the actual future prices after entry. The only augmentation-like step tested was Gaussian noise added to training inputs (standard deviation 0.05--0.2, training data only): it hurt the LSTM ($-$0.0017 to $-$0.0020) and helped Conv1D less than L2 (+0.0019 against +0.0067), so it is not used.
+\emph{Optimizer and learning rate:} Adam \citep{kingma2015adam}, $10^{-3}$, as at M4. For the LSTM without L2, $10^{-3}$, $3\times10^{-4}$ and $10^{-4}$ gave about the same result; step 4 has not been run under the new defaults.
+\emph{Early stopping:} for deep models, val1 loss and direction AUC are computed every 100 steps (905 steps per epoch). Training stops when no new val1 low has appeared for 10 epochs, and the step with the lowest val1 loss is kept. LightGBM stops after 500 rounds without a new low, which selected the same rounds as a 50-round rule. Logistic regression runs to convergence. One run, with 5 points in 15 minutes, hit the 1{,}000-iteration cap on one of six heads; a rerun to convergence was stopped before it finished.
+
+\section{Tuning and Results}
+\emph{Step 1, which past minutes} (Table~\ref{tab:step1}, Figure~\ref{fig:step1}): 16 settings, 43 runs. For logistic regression and LightGBM, the current 7 time points remain best; fewer minutes are worse by 0.0015--0.0073. For Conv1D, 15 minutes beat 60 by 0.0036, more than 0.0010 and with every seed above the 60-minute mean. Its direction interval only touches 0.5, so the direction evidence is weak. All 60 minutes help the shallow network (+0.0017). The LSTM is about the same for all three windows. No deep model reaches LightGBM's 0.0434. \textbf{Steps 2--8 have not been run}, so no best setting has been chosen and no final model has been trained.
+
+\begin{table}[t]
+\caption{Step 1: primary metric on val1 for each input window (mean $\pm$ standard deviation over seeds 42--44; logistic regression has no randomness). $\Delta$ is the difference from the current setting of the same model; ``better'' and ``worse'' follow the rule in Section~2. Direction AUC is the mean over the six heads, with a 95\% interval from 200 day-level bootstraps. The current settings of logistic regression and LightGBM stay best; only Conv1D at 15 minutes and the shallow network on all 60 minutes improve.}
+\label{tab:step1}
+\centering\small
+\begin{tabular}{@{}llccll@{}}
+\toprule
+Model & Past minutes & Primary metric & $\Delta$ & Verdict & Direction AUC [95\% CI] \\
+\midrule
+Logistic regression & current 1 & 0.0278 & $-0.0073$ & worse & 0.515 [0.493, 0.537] \\
+ & 5 points in 15$^{a}$ & 0.0317 & $-0.0034$ & worse & 0.512 [0.490, 0.536] \\
+ & 7 points in 59 (current) & 0.0351 & -- & -- & 0.511 [0.487, 0.540] \\
+LightGBM & current 1 & 0.0383 $\pm$ 0.0001 & $-0.0051$ & worse & 0.504 [0.485, 0.524] \\
+ & 5 points in 15 & 0.0418 $\pm$ 0.0002 & $-0.0015$ & worse & 0.507 [0.488, 0.529] \\
+ & 7 points in 59 (current)$^{b}$ & 0.0434 $\pm$ 0.0000 & -- & -- & 0.507 [0.492, 0.531] \\
+Conv1D & 15 & 0.0340 $\pm$ 0.0006 & $+0.0036$ & better & 0.519 [0.500, 0.538] \\
+ & 30 & 0.0318 $\pm$ 0.0014 & $+0.0014$ & better & 0.513 [0.495, 0.531] \\
+ & 60 (current) & 0.0304 $\pm$ 0.0001 & -- & -- & 0.520 [0.496, 0.550] \\
+One-layer LSTM & 15 & 0.0351 $\pm$ 0.0013 & $+0.0013$ & same$^{c}$ & 0.506 [0.487, 0.525] \\
+ & 30 & 0.0334 $\pm$ 0.0002 & $-0.0004$ & same & 0.517 [0.497, 0.534] \\
+ & 60 (current) & 0.0338 $\pm$ 0.0005 & -- & -- & 0.512 [0.492, 0.529] \\
+Shallow network & current 1 & 0.0296 $\pm$ 0.0001 & $-0.0048$ & worse & 0.516 [0.495, 0.537] \\
+ & 5 points in 15 & 0.0325 $\pm$ 0.0003 & $-0.0019$ & worse & 0.523 [0.502, 0.542] \\
+ & all 60 & 0.0361 $\pm$ 0.0012 & $+0.0017$ & better & 0.520 [0.504, 0.540] \\
+ & 7 points in 59 (current) & 0.0344 $\pm$ 0.0004 & -- & -- & 0.518 [0.501, 0.535] \\
+\bottomrule
+\end{tabular}\\[2pt]
+{\footnotesize $^{a}$Old run capped at 1{,}000 iterations, one of six heads not converged. $^{b}$Only 2 of 3 seeds finished. $^{c}$Mean $+0.0013$, but one seed is below the reference mean.}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_step1.png}
+\caption{Step 1 on val1: each model is compared only with its own current input window. Left: difference in primary metric from the current setting (filled dot = mean of three seeds, hollow = each seed; grey band = $\pm$0.0010, counted as the same). Right: direction AUC with its 95\% day-bootstrap interval. Only Conv1D at 15 minutes and the shallow network on all 60 minutes improve. Most direction intervals include 0.5, so the models mostly predict whether a trade times out rather than which barrier it hits first.}
+\label{fig:step1}
+\end{figure}
+
+\emph{Pretrained model} (Table~\ref{tab:kronos}): on the same val2 and with the same protocol as the M4 baselines, pretrained Kronos with the last two layers retrained scores 0.0180 $\pm$ 0.0007. The same network from random initialization scores 0.0038 $\pm$ 0.0005, and $-$0.0020 when frozen, worse than the naive model. Pretraining therefore adds about 0.014--0.016, far more than the spread across seeds. Even so, Kronos stays below the M4 LSTM (0.0259) and LightGBM (0.0393). Every Kronos version loses money per trade after costs.
+
+\begin{table}[t]
+\caption{Kronos-small against the M4 baselines on val2 (report-only half; settings and $\theta$ chosen on val1; calibrated; mean $\pm$ standard deviation over three seeds; M4 rows copied from the M4 report). Net return is per trade in units of the stop-loss distance $R$. Pretraining clearly helps, but Kronos does not reach the M4 LightGBM. Training details were lost when the Kaggle session closed.}
+\label{tab:kronos}
+\centering\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Model & Primary metric & Macro F1 & Net return ($R$) \\
+\midrule
+Kronos-small, pretrained, last 2 layers retrained & 0.0180 $\pm$ 0.0007 & 0.336 & $-0.056$ \\
+Kronos-small, pretrained, frozen & 0.0140 $\pm$ 0.0010 & 0.328 & $-0.030$ \\
+Kronos-small, random init., last 2 layers trained & 0.0038 $\pm$ 0.0005 & 0.336 & $-0.070$ \\
+Kronos-small, random init., frozen & $-0.0020$ $\pm$ 0.0011 & 0.318 & $-0.102$ \\
+\midrule
+M4 LightGBM & 0.0393 $\pm$ 0.0004 & 0.358 & $+0.028$ \\
+M4 one-layer LSTM + dropout & 0.0259 $\pm$ 0.0009 & 0.351 & $-0.025$ \\
+M4 logistic regression & 0.0310 & 0.313 & $-0.007$ \\
+M4 Conv1D + dropout & 0.0152 $\pm$ 0.0030 & 0.300 & $-0.037$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Model averaging:} averaging the probabilities of the three seed models raised val1 from 0.0278 to 0.0292 for Conv1D with L2 and from 0.0338 to 0.0367 for the LSTM with L2. Both gains are larger than the seed spread, and the cost is three times the prediction time. This was measured before the step-1 runs, not on a final model.
+\emph{Ablation:} \textbf{not done}, because there is no final model yet.
+
+\section{Error Analysis and Checks}
+\emph{Learning curves} (Figure~\ref{fig:curves}): the LSTM reaches its lowest val1 loss within 0.5--4 epochs. Afterwards val1 loss rises while training loss keeps falling and training direction AUC climbs to 0.65--0.73, a clear sign of overfitting, and early stopping keeps the early step. Conv1D's val1 loss is noisy and nearly flat. The shallow network is stable. LightGBM (Figure~\ref{fig:lgbm}) reaches its val1 low at 150--370 rounds, while its training loss keeps falling.
+\emph{Errors compared with the M4 deep baseline, by kind and count:} \textbf{not done}.
+\emph{Leakage:} no augmentation is used, and preprocessing statistics come from the training set only. \textbf{We have not checked the end date of Kronos's pretraining data.} If it covers our period (2025-09 to 2026-11), the pretrained gains above could be optimistic. This check will be done before Kronos is used further.
+\emph{Shortcut checks from M4} (extreme spreads, per-hour results): \textbf{not repeated yet}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.82\textwidth]{fig_curves.png}
+\caption{Step 1 learning curves on val1 (solid) and a fixed sample of 24{,}000 training examples (dashed): loss and direction AUC against epochs, one line per seed, drawn until early stopping ended the run ($\times$); the dot marks the selected step (lowest val1 loss). The LSTM overfits after a few epochs; Conv1D is noisy; the shallow network is stable.}
+\label{fig:curves}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.82\textwidth]{fig_lgbm.png}
+\caption{LightGBM learning curves for the three input windows (mean of seeds; val1 solid, training sample dashed, dotted lines are the naive model's loss). Bottom: the round selected for each head and seed under the old 50-round rule (hollow) and the new 500-round rule (filled), which are identical. Val1 loss bottoms out at 150--370 rounds while training loss keeps falling.}
+\label{fig:lgbm}
+\end{figure}
+
+\section{Plan for M6}
+First finish steps 2--8 for the five models and build CNN-BiLSTM. Rerun Kronos with Save Version so its training details are kept, and check its pretraining cutoff. Then choose the final model on val1, train it with three seeds, and run the ablation. LightGBM is currently the most accurate model and runs on a CPU, so unless a deep model clearly beats it, it is the likely choice for the app. CPU prediction time and file size will be measured for every candidate before choosing. The microproduct is a tool that shows a trader, every minute, the predicted chance of take-profit, stop-loss or timeout for each of the six trades, and whether the expected return after costs clears the threshold. The main uncertainty is that no model yet earns a positive return after costs that is clearly beyond noise.
+
+\section{Repository}
+\url{https://github.com/BernieLai2001/XAUUSD-1-minute-Deep-Learning-predict-and-Quantitative-Trading-signal-model} \citep{lai2026repo}. Kronos code and run scripts: \texttt{src/gold\_dl/models/kronos\_head.py}, \texttt{scripts/7\_models/run\_kronos.py} and \texttt{kaggle\_m5\_kronos.py}; the pretrained weights are downloaded by the code and not committed. \textbf{Not yet done:} the step-1 tuning scripts and results are not yet in the repository, a single \texttt{results.csv} with GPU time per run has not been created, and the version has not yet been tagged \texttt{m5}.
+
+\section{Individual Contributions and Plan for M6}
+Table~\ref{tab:contrib} records what was completed for M5 and what is planned before M6.
+
+\begin{table}[h]
+\caption{Individual contributions and plan for M6.}
+\label{tab:contrib}
+\centering\small
+\begin{tabularx}{\textwidth}{@{}p{1.8cm}LL@{}}
+\toprule
+Student & Completed for M5, and where to find it & Planned before M6, with target date \\
+\midrule
+Kaiyuan Lai (100\%) &
+1. Re-selected the primary metric on the training set only (Section~1). \newline
+2. Regularization comparison; L2 $10^{-3}$ chosen; three-seed averaging (Sections~1, 5). \newline
+3. Step 1 for five models with early stopping and learning curves (Section~5, Table~\ref{tab:step1}). \newline
+4. Kronos-small with frozen and partly retrained trunks, pretrained and random, three seeds each, on Kaggle (Sections~3, 5; \texttt{run\_kronos.py}). \newline
+5. Kaggle speed test (Section~2). \newline
+Changes from the M4 plan: CNN-BiLSTM, label combinations and the ablation were not done, because tuning the baselines under the new stopping rule took longer than planned. &
+1. Steps 2--8 for the five models, by \textbf{[date]}. \newline
+2. Build and tune CNN-BiLSTM, by \textbf{[date]}. \newline
+3. Rerun Kronos with outputs saved; check its pretraining cutoff, by \textbf{[date]}. \newline
+4. Final model with three seeds, ablation, error analysis, CPU time and file size, by \textbf{[date]}. \newline
+5. \texttt{results.csv}, step-1 scripts in the repository, tag \texttt{m5}, by \textbf{[date]}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{thebibliography}{9}
+\bibitem[Databento(2026)]{databento2026}
+Databento. CME Globex MDP 3.0: continuous front-month gold futures GC.v.0, MBP-1 and OHLCV-1m, 2025-09-29 to 2026-11-19. \url{https://databento.com}, 2026.
+\bibitem[Hochreiter and Schmidhuber(1997)]{hochreiter1997lstm}
+Sepp Hochreiter and J\"urgen Schmidhuber. Long short-term memory. \emph{Neural Computation}, 9(8):1735--1780, 1997.
+\bibitem[Ke et~al.(2017)]{ke2017lightgbm}
+Guolin Ke, Qi Meng, Thomas Finley, et~al. LightGBM: A highly efficient gradient boosting decision tree. In \emph{Advances in Neural Information Processing Systems 30}, 2017.
+\bibitem[Kingma and Ba(2015)]{kingma2015adam}
+Diederik P. Kingma and Jimmy Ba. Adam: A method for stochastic optimization. In \emph{ICLR}, 2015.
+\bibitem[Lai(2026)]{lai2026repo}
+Kaiyuan Lai. XAUUSD-1-minute-Deep-Learning-predict-and-Quantitative-Trading-signal-model. GitHub repository, 2026.
+\bibitem[L\'opez de Prado(2018)]{lopez2018}
+Marcos L\'opez de Prado. \emph{Advances in Financial Machine Learning}. Wiley, 2018.
+\bibitem[Shi et~al.(2025)]{shi2025kronos}
+Yu Shi et~al. Kronos: A foundation model for the language of financial markets. \emph{arXiv preprint arXiv:2508.02739}, 2025. Code: \url{https://github.com/shiyu-coder/Kronos}.
+\end{thebibliography}
+
+\section*{Generative AI Disclosure}
+This project used Anthropic's Claude (Claude Code, model Claude Opus 5.5). The author made every decision: the tuning plan, the defaults, the stopping rules, the decision rules, and which models to test. Following those decisions, Claude wrote and ran the experiment code, produced the tables and figures, and drafted this report in English from the author's Chinese notes. The author checked every number.
+
+\end{document}

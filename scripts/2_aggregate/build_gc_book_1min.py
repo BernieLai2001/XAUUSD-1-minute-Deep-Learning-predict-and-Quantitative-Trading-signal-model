@@ -6,7 +6,7 @@ from gold_dl.config import CFG, path
 from gold_dl.timeutil import utc_to_bj
 from gold_dl import mbp1
 
-SRC = str(path("mbp1_batch"))
+SRC = None   # = config.yaml 的 mbp1_batch（一个或几个下载文件夹，见 gold_dl/mbp1.py 的 files()）
 OUT = str(path("processed", "GC_book_1min.parquet"))
 TICK = CFG["data"]["tick"]  # GC 最小跳动（美元）
 

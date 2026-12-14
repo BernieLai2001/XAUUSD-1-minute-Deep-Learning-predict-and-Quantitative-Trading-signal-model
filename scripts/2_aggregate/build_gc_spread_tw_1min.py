@@ -10,11 +10,11 @@ import pandas as pd
 from gold_dl.config import CFG, path
 from gold_dl import mbp1
 
-SRC = str(path("mbp1_batch"))
+SRC = None   # = config.yaml 的 mbp1_batch（一个或几个下载文件夹，见 gold_dl/mbp1.py 的 files()）
 OUT = str(path("processed", "GC_spread_tw_1min.parquet"))
 TICK = CFG["data"]["tick"]  # GC 最小跳动（美元）
 NS_MIN = 60_000_000_000
-BJ_OFFSET = 8 * 3600 * 1_000_000_000   # 北京时间没有夏令时，UTC 整分钟 + 8 小时就是北京时间整分钟
+from gold_dl.timeutil import LOCAL_OFFSET_NS as BJ_OFFSET   # UTC 整分钟 + 固定时差 = 本地时间整分钟（北京 8 小时，UTC 0）
 
 
 def agg(minute, inst, w, dur):

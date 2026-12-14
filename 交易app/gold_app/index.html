@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>黄金模型交易 · 界面原型</title>
+<style>
+:root{
+  --bg:#111; --surface-1:#191919; --surface-2:#222; --line:#2e2e2e; --grid:#262626;
+  --text-primary:#efefef; --text-secondary:#9c9c9c; --text-muted:#6f6f6f;
+  --blue:#338ced; --up:#0aac23; --down:#eb6263; --warn:#fbb315; --critical:#dc3c3d;
+  --radius:10px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text-primary);font:14px/1.45 -apple-system,"PingFang SC","Helvetica Neue",Arial,sans-serif}
+button{font:inherit;cursor:pointer}
+.hidden{display:none!important}
+.demo-banner{background:#2a2410;color:var(--warn);text-align:center;padding:6px;font-size:13px;border-bottom:1px solid #3a3215}
+
+/* ---------- 登录 / 选择账户 ---------- */
+.center{max-width:860px;margin:48px auto;padding:0 20px}
+h1{font-size:26px;margin:0 0 6px} h2{font-size:18px;margin:0 0 12px}
+.sub{color:var(--text-secondary);margin:0 0 28px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.card{background:var(--surface-1);border:1px solid var(--line);border-radius:var(--radius);padding:18px;text-align:left;color:var(--text-primary)}
+.card.sel{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue) inset}
+.card .t{font-weight:600;font-size:16px;margin-bottom:6px}
+.card .d{color:var(--text-secondary);font-size:13px}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:8px;padding:10px 18px;font-weight:600}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text-primary)}
+.btn.danger{background:var(--critical)}
+.note{background:var(--surface-1);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;color:var(--text-secondary);font-size:13px;margin:20px 0}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+label.f{display:block;margin:12px 0 4px;color:var(--text-secondary);font-size:13px}
+input[type=number]{background:var(--surface-2);border:1px solid var(--line);color:var(--text-primary);border-radius:8px;padding:8px 10px;width:180px;font:inherit}
+.mode-cards{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.mode-cards .card{padding:22px}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;font-weight:600}
+.tag.sim{background:#16304d;color:#8ec3f7}
+.tag.real{background:#4a1818;color:#ff9c9c}
+.check{display:flex;gap:8px;align-items:flex-start;margin-top:12px;color:var(--text-secondary);font-size:13px}
+
+/* ---------- 主界面 ---------- */
+.top{display:flex;align-items:center;gap:14px;padding:10px 16px;background:var(--surface-1);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.top .sym{font-weight:700;font-size:16px}
+.top .px{font-size:20px;font-variant-numeric:tabular-nums;font-weight:600}
+.top .chg{font-variant-numeric:tabular-nums;font-size:13px}
+.top .sp{flex:1}
+.switch{display:flex;align-items:center;gap:8px;color:var(--text-secondary)}
+.switch input{width:36px;height:20px;appearance:none;background:#444;border-radius:999px;position:relative;cursor:pointer;margin:0}
+.switch input::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:2px;left:2px;transition:.15s}
+.switch input:checked{background:var(--up)} .switch input:checked::after{left:18px}
+.grid{display:grid;grid-template-columns:1fr 380px;gap:12px;padding:12px;height:calc(100vh - 92px);min-height:640px}
+.panel{background:var(--surface-1);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;overflow:auto}
+.panel h3{margin:0 0 10px;font-size:13px;color:var(--text-secondary);font-weight:600;letter-spacing:.02em}
+.left{display:grid;grid-template-rows:1fr 220px;gap:12px;min-height:0}
+.right{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto}
+.right .panel{flex:none;overflow:visible}
+td,th{white-space:nowrap}
+#chartWrap{position:relative;padding:0;overflow:hidden}
+#chart{width:100%;height:100%;display:block}
+.legend{position:absolute;top:44px;left:12px;display:flex;gap:14px;font-size:12px;color:var(--text-secondary);pointer-events:none;flex-wrap:wrap}
+.legend i{display:inline-block;width:14px;height:0;border-top:2px dashed;vertical-align:middle;margin-right:5px}
+.legend b{display:inline-block;width:0;height:0;vertical-align:middle;margin-right:5px}
+.tip{position:absolute;pointer-events:none;background:#2b2b2b;border:1px solid #3a3a3a;border-radius:8px;padding:8px 10px;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;display:none}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi .l{color:var(--text-secondary);font-size:12px}
+.kpi .v{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.kpi.big{grid-column:1/-1} .kpi.big .v{font-size:28px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:13px}
+th{color:var(--text-secondary);font-weight:500;text-align:right;padding:5px 4px;border-bottom:1px solid var(--line)}
+td{text-align:right;padding:6px 3px;border-bottom:1px solid #242424}
+th:first-child,td:first-child{text-align:left}
+.pos{color:var(--up)} .neg{color:var(--down)} .mut{color:var(--text-secondary)}
+.side-long::before{content:"▲ ";color:var(--up)} .side-short::before{content:"▼ ";color:var(--down)}
+.bottom{display:grid;grid-template-columns:1fr 1fr;gap:12px;min-height:0}
+#eq{width:100%;height:150px;display:block}
+.small-btn{background:transparent;border:1px solid var(--line);color:var(--text-primary);border-radius:6px;padding:2px 6px;font-size:12px}
+.bar{height:6px;border-radius:3px;background:#2c2c2c;overflow:hidden;display:flex}
+.bar span{display:block;height:100%}
+.empty{color:var(--text-muted);font-size:13px;padding:8px 0}
+.mode-badge{font-size:13px}
+.engine{font-size:12px;color:var(--text-secondary)}.engine .dot{margin-right:4px}.dot.off{background:#6f6f6f}
+.lang-btn{position:fixed;top:3px;right:10px;z-index:9;background:#333;border:1px solid #444;color:#efefef;border-radius:6px;font-size:12px;padding:2px 10px}
+.decision{background:#222;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;margin-bottom:8px}
+.tfs{position:absolute;top:8px;left:12px;display:flex;gap:2px;background:#222;border:1px solid var(--line);border-radius:8px;padding:2px}
+.tfs button{background:transparent;border:0;color:var(--text-secondary);font-size:12px;padding:4px 9px;border-radius:6px}
+.tfs button.on{background:#383838;color:var(--text-primary);font-weight:600}
+.steps{display:flex;flex-direction:column;gap:12px}
+.stp{display:flex;gap:12px;background:var(--surface-1);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+.stp .n{flex:none;width:24px;height:24px;border-radius:50%;background:#16304d;color:#8ec3f7;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+.stp .d{color:var(--text-secondary);font-size:13px;margin-top:2px}
+.conn{margin-top:8px;font-size:13px;display:flex;flex-direction:column;gap:4px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}.dot.ok{background:var(--up)}
+</style>
+</head>
+<body>
+<button id="langBtn" class="lang-btn">English</button>
+<div class="demo-banner" data-en="Prototype · all prices, signals and account numbers are demo data; the model and broker are not connected yet">界面原型 · 所有价格、信号和账户数字都是演示数据，模型和券商都还没有接入</div>
+
+<!-- ① 登录 -->
+<section id="s-login" class="center">
+  <h1 data-en="Connect Interactive Brokers">连接盈透（Interactive Brokers）</h1>
+  <p class="sub" data-en="This app connects to your account through IBKR&#x27;s official IB Gateway. You enter your username and password only in IB Gateway; this app never sees or stores them.">本应用通过盈透官方的 IB Gateway 程序连接你的账户。你的账号和密码只在 IB Gateway 里输入，本应用看不到，也不会保存。</p>
+  <div class="steps">
+    <div class="stp"><span class="n">1</span><div><b data-en="Open IB Gateway and log in">打开 IB Gateway 并登录</b><div class="d" data-en="Log in with your IBKR paper-trading account for simulated trading, and with your live account for real trading. Both can run at the same time.">模拟交易用盈透的模拟账号（Paper Trading）登录；真实交易用你的真实账号登录。两个可以同时开。</div></div></div>
+    <div class="stp"><span class="n">2</span><div><b data-en="Enable API connections in IB Gateway">在 IB Gateway 里打开 API 连接</b><div class="d" data-en="Configure → API → tick &quot;Enable ActiveX and Socket Clients&quot; and allow connections from this computer (127.0.0.1) only.">设置 → API → 勾选"Enable ActiveX and Socket Clients"，只允许本机（127.0.0.1）连接。</div></div></div>
+    <div class="stp"><span class="n">3</span><div><b data-en="Detect connection">检测连接</b><div class="d" data-en="The app looks for logged-in accounts on this computer: paper on port 4002, live on port 4001.">本应用会在本机找已经登录的账户：模拟账户端口 4002，真实账户端口 4001。</div>
+      <div id="connStatus" class="conn"></div></div></div>
+  </div>
+  <div class="note" data-en="This app does only two things: &lt;b&gt;read your account&lt;/b&gt; (balance, positions, fills) and &lt;b&gt;place orders&lt;/b&gt; (only after you turn on auto-trading). Closing IB Gateway disconnects it immediately.">本应用只做两件事：<b>查看账户</b>（余额、持仓、成交记录）和<b>下单</b>（只在你开启"自动交易"后使用）。关掉 IB Gateway 就会立刻断开。</div>
+  <div class="row"><button class="btn ghost" id="detect" data-en="Detect connection">检测连接</button><button class="btn" id="goLogin" disabled data-en="Next">下一步</button></div>
+</section>
+
+<!-- ② 选择账户类型 -->
+<section id="s-mode" class="center hidden">
+  <h1 data-en="Choose how to trade">选择交易方式</h1>
+  <p class="sub" id="linkedInfo"></p>
+  <div class="mode-cards">
+    <div class="card sel" id="cardSim">
+      <span class="tag sim" data-en="Paper">模拟</span>
+      <div class="t" style="margin-top:10px"><span data-en="Paper trading · IBKR paper account">模拟交易 · 盈透模拟账户</span> <span class="mut" id="simAcct"></span></div>
+      <div class="d" data-en="Orders go to your IBKR paper account; no real money is used. A good way to watch the model first.">在盈透的模拟账户里下单，不会动你的真钱。适合先看看模型表现。</div>
+      <label class="f" data-en="Starting capital (USD; the app measures profit and loss from this amount)">起始资金（美元，本应用从这个金额开始算盈亏）</label>
+      <input type="number" id="simCap" value="100000" min="1000" step="1000">
+    </div>
+    <div class="card" id="cardReal">
+      <span class="tag real" data-en="Live">真实</span>
+      <div class="t" style="margin-top:10px"><span data-en="Live trading · IBKR live account">真实交易 · 盈透真实账户</span> <span class="mut" id="realAcct"></span></div>
+      <div class="d" data-en="Linked to your real brokerage account. Every model trade is a real-money order.">和你的券商真实账户绑定，模型的每一笔交易都会用真钱下单。</div>
+      <label class="f" data-en="Account balance (read from IBKR)">账户余额（从盈透读取）</label>
+      <div style="font-size:18px;font-weight:600" id="realBal">$ 25,000.00</div>
+      <label class="f" data-en="Max contracts per trade">每笔最多合约数</label>
+      <input type="number" id="maxQty" value="1" min="1" max="5">
+      <label class="f" data-en="Daily loss limit (USD; auto-trading stops when reached)">当天最多亏损（美元，到了就停止自动交易）</label>
+      <input type="number" id="dayLoss" value="500" min="0" step="100">
+      <label class="check"><input type="checkbox" id="realAck"><span data-en="I understand this uses real money, the model can lose money, and I am responsible for the results.">我知道这是真钱交易，模型可能亏钱，我自己承担结果。</span></label>
+    </div>
+  </div>
+  <div class="row" style="margin-top:22px">
+    <button class="btn ghost" id="backLogin" data-en="Back">返回</button>
+    <button class="btn" id="enter" data-en="Enter">进入</button>
+  </div>
+</section>
+
+<!-- ③ 主界面 -->
+<section id="s-main" class="hidden">
+  <div class="top">
+    <span class="sym" data-en="GC Gold Futures">GC 黄金期货</span>
+    <span class="px" id="lastPx">—</span>
+    <span class="chg" id="chg">—</span>
+    <span class="mode-badge" id="modeBadge"></span>
+    <span class="mut" id="acctName"></span>
+    <span class="sp"></span>
+    <label class="switch"><input type="checkbox" id="auto" checked><span data-en="Background auto-trading">后台自动交易</span></label>
+    <span id="engine" class="engine"></span>
+    <button class="btn danger" id="flatAll" style="padding:7px 12px" data-en="Close all">全部平仓</button>
+    <button class="btn ghost" id="resetSim" style="padding:7px 12px" data-en="Reset paper account">重置模拟账户</button>
+    <button class="btn ghost" id="switchAcct" style="padding:7px 12px" data-en="Switch account">切换账户</button>
+  </div>
+  <div id="resumeNote" class="hidden" style="background:#2a2410;color:var(--warn);padding:6px 16px;font-size:13px"></div>
+  <div class="grid">
+    <div class="left">
+      <div class="panel" id="chartWrap">
+        <canvas id="chart"></canvas>
+        <div class="legend">
+          <span data-en="&lt;b style=&quot;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:8px solid var(--up)&quot;&gt;&lt;/b&gt;Model long entry"><b style="border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:8px solid var(--up)"></b>模型做多入场</span>
+          <span data-en="&lt;b style=&quot;border-left:5px solid transparent;border-right:5px solid transparent;border-top:8px solid var(--down)&quot;&gt;&lt;/b&gt;Model short entry"><b style="border-left:5px solid transparent;border-right:5px solid transparent;border-top:8px solid var(--down)"></b>模型做空入场</span>
+          <span data-en="&lt;i style=&quot;border-color:var(--blue)&quot;&gt;&lt;/i&gt;Entry"><i style="border-color:var(--blue)"></i>入场价</span>
+          <span data-en="&lt;i style=&quot;border-color:var(--up)&quot;&gt;&lt;/i&gt;Take profit"><i style="border-color:var(--up)"></i>止盈</span>
+          <span data-en="&lt;i style=&quot;border-color:var(--down)&quot;&gt;&lt;/i&gt;Stop loss"><i style="border-color:var(--down)"></i>止损</span>
+        </div>
+        <div class="tfs" id="tfs"></div>
+        <div class="tip" id="tip"></div>
+      </div>
+      <div class="bottom">
+        <div class="panel">
+          <h3 data-en="Total P&amp;L">账户总盈亏曲线</h3>
+          <canvas id="eq"></canvas>
+        </div>
+        <div class="panel">
+          <h3 data-en="Trade history">交易记录</h3>
+          <table><thead><tr><th data-en="Time">时间</th><th data-en="Side">方向</th><th data-en="Entry">入场</th><th data-en="Exit">出场</th><th data-en="Result">结果</th><th data-en="P&amp;L">盈亏</th></tr></thead><tbody id="hist"></tbody></table>
+          <div class="empty" id="histEmpty" data-en="No closed trades yet">还没有平仓的交易</div>
+        </div>
+      </div>
+    </div>
+    <div class="right">
+      <div class="panel">
+        <h3 data-en="Account">账户</h3>
+        <div class="kpis">
+          <div class="kpi big"><div class="l" data-en="Total P&amp;L">账户总盈亏</div><div class="v" id="kTotal">—</div></div>
+          <div class="kpi"><div class="l" data-en="Equity">账户权益</div><div class="v" id="kEq">—</div></div>
+          <div class="kpi"><div class="l" data-en="Today&#x27;s P&amp;L">今天盈亏</div><div class="v" id="kDay">—</div></div>
+          <div class="kpi"><div class="l" data-en="Unrealized P&amp;L">浮动盈亏</div><div class="v" id="kOpen">—</div></div>
+          <div class="kpi"><div class="l" data-en="Win rate (closed)">胜率（已平仓）</div><div class="v" id="kWin">—</div></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h3 data-en="Positions">持仓</h3>
+        <table><thead><tr><th data-en="Side">方向</th><th data-en="Entry">入场</th><th data-en="TP / SL">止盈 / 止损</th><th data-en="Left">剩余</th><th data-en="Unrealized">浮盈</th><th></th></tr></thead><tbody id="pos"></tbody></table>
+        <div class="empty" id="posEmpty" data-en="No open positions">现在没有持仓</div>
+      </div>
+      <div class="panel">
+        <h3 data-en="Latest model view (updated every minute)">模型最新判断（每分钟更新）</h3>
+        <div id="decision" class="decision"></div>
+        <table><thead><tr><th data-en="Side · hold">方向 · 持有</th><th data-en="TP first">先到止盈</th><th data-en="SL first">先到止损</th><th data-en="Timeout">超时</th></tr></thead><tbody id="sig"></tbody></table>
+        <div class="mut" style="font-size:12px;margin-top:6px" id="decCount"></div>
+        <div class="mut" style="font-size:12px;margin-top:8px" data-en="Stop = 2 × ATR × √(hold minutes / 15); target = stop distance (1:1). The model enters only when &quot;TP first&quot; exceeds the threshold.">止损 = 2 × ATR × √(持有分钟/15)，止盈 = 止损距离（盈亏比 1）。"先到止盈"超过阈值才入场。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+// ====================== 演示数据与状态 ======================
+const $=id=>document.getElementById(id);
+const SAVE_KEY="gold_app_last";
+// ---------- 中文 / English ----------
+let lang=localStorage.getItem("gold_app_lang")||"zh";
+const L=(zh,en)=>lang==="en"?en:zh;
+function applyLang(){
+  document.documentElement.lang=lang==="en"?"en":"zh-CN";
+  document.title=L("黄金模型交易 · 界面原型","Gold Model Trading · Prototype");
+  document.querySelectorAll("[data-en]").forEach(el=>{if(el.dataset.zh===undefined)el.dataset.zh=el.innerHTML;el.innerHTML=lang==="en"?el.dataset.en:el.dataset.zh;});
+  $("langBtn").textContent=lang==="en"?"中文":"English";
+  if(typeof TFS!=="undefined")$("tfs").querySelectorAll("button").forEach((b,i)=>b.textContent=L(TFS[i][0],TFS[i][2]));
+  if($("connStatus").innerHTML)showConn();
+  if(typeof mode!=="undefined"&&!$("s-main").classList.contains("hidden"))setHeader();
+  if(typeof showEngine==="function"&&!$("s-main").classList.contains("hidden")){showEngine();showAway();}
+  if(typeof bars!=="undefined"&&bars.length){if(lastSig)modelDecideText();render();}
+}
+$("langBtn").onclick=()=>{lang=lang==="en"?"zh":"en";localStorage.setItem("gold_app_lang",lang);applyLang();};
+const ACCTS={sim:"DU•••7310",real:"U•••4821"};   // 演示账户号（盈透模拟账户以 DU 开头）
+const fmt$=(v,s=true)=>(s&&v>0?"+":v<0?"−":"")+"$"+Math.abs(v).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtP=v=>v.toFixed(1);
+const POINT=100, COST=2.52*2;           // GC 每点 100 美元；每笔来回成本
+const HEADS=[["long",15],["long",30],["long",60],["short",15],["short",30],["short",60]];
+const THRESH=0.50;                       // 入场阈值：某个方向"先到止盈"的概率要超过它才入场（真实版本用 val1 上选出的阈值）
+let decision="",nDecide=0,nEnter=0;
+let mode="sim", startCap=100000, maxQty=1;
+let bars=[], positions=[], trades=[], equity=[], lastSig=null, timer=null, tickCount=0;
+
+// ---------- ① 连接盈透 ----------
+// 真实版本：分别连接本机 127.0.0.1:4002（模拟）和 :4001（真实），读取账户号
+function showConn(){
+  $("connStatus").innerHTML=`<div><span class="dot ok"></span>${L(`模拟账户 ${ACCTS.sim} 已连接（端口 4002）`,`Paper account ${ACCTS.sim} connected (port 4002)`)}</div><div><span class="dot ok"></span>${L(`真实账户 ${ACCTS.real} 已连接（端口 4001）`,`Live account ${ACCTS.real} connected (port 4001)`)}</div><div class="mut" style="font-size:12px">${L("演示：真实版本里只会显示你在 IB Gateway 里登录了的账户","Demo: the real version shows only the accounts you are logged into in IB Gateway")}</div>`;}
+$("detect").onclick=()=>{showConn();$("goLogin").disabled=false;};
+$("goLogin").onclick=()=>{
+  $("linkedInfo").dataset.on="1";$("linkedInfo").textContent=L("已连接盈透（演示）","Connected to IBKR (demo)");$("simAcct").textContent=ACCTS.sim;$("realAcct").textContent=ACCTS.real;show("s-mode");};
+$("backLogin").onclick=()=>{localStorage.removeItem(SAVE_KEY);show("s-login");};   // 返回 = 断开，并忘记上次的选择
+
+// ---------- ② 选择方式 ----------
+const pick=m=>{mode=m;$("cardSim").classList.toggle("sel",m==="sim");$("cardReal").classList.toggle("sel",m==="real");checkEnter();};
+$("cardSim").onclick=()=>pick("sim");$("cardReal").onclick=()=>pick("real");
+$("realAck").onchange=checkEnter;
+function checkEnter(){$("enter").disabled=mode==="real"&&!$("realAck").checked;}
+$("enter").onclick=()=>{
+  startCap=mode==="sim"?Math.max(1000,+$("simCap").value||100000):25000;
+  maxQty=mode==="real"?Math.max(1,+$("maxQty").value||1):1;
+  setHeader();$("resetSim").classList.toggle("hidden",mode!=="sim");
+  // 记住这次的选择（只存设置，不存任何账号密码）
+  localStorage.setItem(SAVE_KEY,JSON.stringify({mode,simCap:$("simCap").value,maxQty:$("maxQty").value,dayLoss:$("dayLoss").value}));
+  show("s-main");start();};
+$("switchAcct").onclick=()=>{saveState();stop();show("s-mode");};
+$("resetSim").onclick=()=>{
+  if(!confirm(L("重置模拟账户？交易记录和盈亏会清空，从起始资金重新开始。","Reset the paper account? Trade history and P&L will be cleared and start again from the starting capital.")))return;
+  stop();localStorage.removeItem(stKey());start();};
+function setHeader(){
+  $("modeBadge").innerHTML=mode==="sim"?`<span class="tag sim">${L("模拟交易","Paper trading")}</span>`:`<span class="tag real">${L("真实交易 · 真钱","Live · real money")}</span>`;
+  $("acctName").textContent=L("盈透 · ","IBKR · ")+ACCTS[mode];}
+function show(id){["s-login","s-mode","s-main"].forEach(s=>$(s).classList.toggle("hidden",s!==id));}
+
+// ---------- 价格模拟 ----------
+function rnd(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+function newBar(t,o){return{t,o,h:o,l:o,c:o,marks:[]};}
+const MIN=60000,HOUR=60*MIN,DAY=24*HOUR,NMIN=3*24*60;
+let hourly=[];   // 演示：1 分钟历史之前一年的小时 K 线（周六休市）
+function seed(){
+  bars=[];positions=[];trades=[];equity=[];tickCount=0;nDecide=0;nEnter=0;cache={};
+  let t=Date.now()-NMIN*MIN; t-=t%HOUR;
+  // 小时 K 线：从一年前开始，最后再整体平移，让它接上 1 分钟数据的开头价格
+  hourly=[];let p=3400,th=t-365*DAY;
+  for(;th<t;th+=HOUR){if(new Date(th).getDay()===6)continue;const b=newBar(th,p);
+    for(let k=0;k<6;k++){b.c=Math.round((b.c+rnd()*3.6+0.05)*10)/10;b.h=Math.max(b.h,b.c);b.l=Math.min(b.l,b.c);}p=b.c;hourly.push(b);}
+  const sh=4050-p;hourly.forEach(b=>{b.o+=sh;b.h+=sh;b.l+=sh;b.c+=sh;});p=4050;
+  for(let i=0;i<NMIN;i++){const b=newBar(t+i*MIN,p);for(let k=0;k<12;k++)step(b);p=b.c;bars.push(b);}
+  equity.push({t:bars.at(-1).t,v:0});
+}
+// ---------- K 线周期 ----------
+const TFS=[["1分",MIN,"1m"],["5分",5*MIN,"5m"],["15分",15*MIN,"15m"],["1小时",HOUR,"1h"],["4小时",4*HOUR,"4h"],["1日",DAY,"1D"],["1周",7*DAY,"1W"]];
+let tf=MIN,cache={};
+const TZ=new Date().getTimezoneOffset()*MIN;
+const key=(t,per)=>per===7*DAY?Math.floor((t-TZ+3*DAY)/per):Math.floor((t-TZ)/per);   // 日线按本地日期，周线从周一开始
+function agg(src,per,out=[]){
+  for(const b of src){const k=key(b.t,per),l=out.at(-1);
+    if(l&&l.k===k){l.h=Math.max(l.h,b.h);l.l=Math.min(l.l,b.l);l.c=b.c;if(b.marks.length)l.marks=l.marks.concat(b.marks);}
+    else out.push({k,t:k*per+(per===7*DAY?-3*DAY:0)+TZ,o:b.o,h:b.h,l:b.l,c:b.c,marks:b.marks.slice()});}
+  return out;}
+function viewBars(){
+  if(tf<HOUR)return agg(bars,tf);
+  if(!cache[tf])cache[tf]=agg(hourly,tf);              // 一年历史只算一次
+  const base=cache[tf].map(b=>({...b,marks:b.marks.slice()}));
+  return agg(agg(bars,HOUR),tf,base);
+}
+$("tfs").innerHTML=TFS.map(([n,v,e])=>`<button data-tf="${v}" class="${v===MIN?"on":""}">${L(n,e)}</button>`).join("");
+$("tfs").onclick=e=>{const b=e.target.closest("button");if(!b)return;tf=+b.dataset.tf;
+  document.querySelectorAll("#tfs button").forEach(x=>x.classList.toggle("on",x===b));drawChart();};
+function step(b){const x=b.c+rnd()*0.35+(Math.random()-.5)*0.02;b.c=Math.round(x*10)/10;b.h=Math.max(b.h,b.c);b.l=Math.min(b.l,b.c);}
+function atr(n=14){const a=bars.slice(-n-1);let s=0;for(let i=1;i<a.length;i++){const b=a[i],pc=a[i-1].c;s+=Math.max(b.h-b.l,Math.abs(b.h-pc),Math.abs(b.l-pc));}return s/(a.length-1);}
+
+// 演示：每 0.25 秒一个价格跳动，12 跳 = 1 根 K 线（3 秒代表 1 分钟）
+// ---------- 保存 / 恢复账户状态（模拟和真实分开存） ----------
+// 演示版：价格、持仓、交易记录、盈亏曲线都存在这台电脑的浏览器里，刷新后接着上次继续
+// 真实版本：持仓和成交记录直接从盈透读取，不用存
+const stKey=()=>"gold_app_state_"+mode;
+function saveState(){
+  if(!bars.length)return;
+  try{localStorage.setItem(stKey(),JSON.stringify({v:1,savedAt:Date.now(),auto:$("auto").checked,startCap,bars,hourly,positions,trades,equity,nDecide,nEnter,lastSig,decKind,lastBest}));}catch(e){console.warn("保存失败",e);}
+}
+function loadState(){
+  let st=null;try{st=JSON.parse(localStorage.getItem(stKey()));}catch(e){}
+  if(!st||st.v!==1||(mode==="sim"&&st.startCap!==startCap))return false;   // 改了起始资金 = 重新开始
+  ({bars,hourly,positions,trades,equity,nDecide,nEnter,lastSig,decKind,lastBest}=st);
+  tickCount=0;cache={};$("auto").checked=st.auto!==false;
+  // 演示"后台交易"：页面关着的这段时间，按演示速度（3 秒 = 1 分钟）把行情和交易补上，最多补 3 天
+  const miss=Math.min(NMIN,Math.floor((Date.now()-(st.savedAt||Date.now()))/3000));
+  if(miss>0){
+    const t0=trades.length,v0=trades.reduce((a,x)=>a+x.v,0);
+    for(let i=0;i<miss*12;i++)tick(true);
+    const nT=trades.length-t0,dv=trades.reduce((a,x)=>a+x.v,0)-v0;
+    awayNote={miss,nT,dv};
+  }
+  modelDecideText();return true;
+}
+let awayNote=null;
+function showAway(){
+  if(!awayNote)return;const {miss,nT,dv}=awayNote;
+  $("resumeNote").textContent=L(`页面关着的时候，后台继续运行了 ${miss} 分钟：新平仓 ${nT} 笔，这些交易盈亏 ${fmt$(dv)}。`,
+    `While this page was closed, the background engine ran for ${miss} minutes: ${nT} trades closed, P&L ${fmt$(dv)}.`);
+  $("resumeNote").classList.remove("hidden");}
+function start(){awayNote=null;$("resumeNote").classList.add("hidden");if(!loadState()){if(mode==="real")$("auto").checked=false;seed();modelDecide();}showEngine();showAway();render();timer=setInterval(()=>tick(),250);}
+addEventListener("beforeunload",saveState);
+function stop(){clearInterval(timer);}
+function tick(silent){
+  const b=bars.at(-1);step(b);checkExits(b);tickCount++;
+  if(tickCount%12===0){bars.push(newBar(b.t+60000,b.c));if(bars.length>NMIN+600)bars.shift();ageAndTimeout();modelDecide();if(!silent)saveState();}
+  if(!silent)render();
+}
+function showEngine(){
+  const on=$("auto").checked;
+  $("engine").innerHTML=on?`<span class="dot ok"></span>${L("运行中 · 关掉页面也会继续","Running · continues after you close this page")}`
+    :`<span class="dot off"></span>${L("已停止 · 不开新仓（已有持仓的止盈止损仍然有效）","Stopped · no new trades (open positions keep their TP/SL)")}`;}
+$("auto").onchange=()=>{showEngine();saveState();modelDecideText();render();};
+function modelDecide(){ // 演示：大多数分钟模型没有把握（概率接近平均水平），偶尔某个方向明显偏高
+  const hot=Math.random()<0.06?Math.floor(Math.random()*6):-1;
+  lastSig=HEADS.map(([s,h],j)=>{let tp=.40+rnd()*.025+(j===hot?.10+Math.random()*.05:0),sl=.40+rnd()*.025;let to=Math.max(.05,1-tp-sl);const z=tp+sl+to;return{s,h,tp:tp/z,sl:sl/z,to:to/z};});
+  nDecide++;
+  const best=lastSig.reduce((a,b)=>b.tp>a.tp?b:a),pct=x=>(x*100).toFixed(0)+"%";
+  lastBest=best;
+  if(!$("auto").checked){decKind="off";return modelDecideText();}
+  if(positions.length){decKind="holding";return modelDecideText();}
+  if(best.tp<THRESH){decKind="skip";return modelDecideText();}
+  const b=bars.at(-1),e=b.o,d=Math.max(.5,2*atr()*Math.sqrt(best.h/15));
+  const sgn=best.s==="long"?1:-1;
+  positions.push({side:best.s,h:best.h,qty:maxQty,entry:e,tp:+(e+sgn*d).toFixed(1),sl:+(e-sgn*d).toFixed(1),t0:b.t,left:best.h,p:best.tp});
+  b.marks.push({side:best.s,px:e});nEnter++;
+  decKind="enter";modelDecideText();
+}
+let decKind="",lastBest=null;
+function modelDecideText(){
+  const b=lastBest,pct=x=>(x*100).toFixed(0)+"%";if(!b)return;
+  const nm=L(`${b.s==="long"?"做多":"做空"} ${b.h} 分`,`${b.s==="long"?"long":"short"} ${b.h} min`);
+  decision={off:L("自动交易已关闭，只显示判断，不下单","Auto-trading is off: showing the model's view, no orders"),
+    holding:L("已经有持仓，不开新仓","Already in a position: no new trade"),
+    skip:L(`不交易：最有把握的是${nm}，先到止盈 ${pct(b.tp)}，没到阈值 ${pct(THRESH)}`,`No trade: best is ${nm}, TP first ${pct(b.tp)}, below the ${pct(THRESH)} threshold`),
+    enter:L(`入场：${nm}，先到止盈 ${pct(b.tp)} ≥ 阈值 ${pct(THRESH)}`,`Entered ${nm}: TP first ${pct(b.tp)} ≥ ${pct(THRESH)} threshold`)}[decKind];
+}
+function checkExits(b){
+  positions=positions.filter(p=>{
+    const hitTP=p.side==="long"?b.c>=p.tp:b.c<=p.tp, hitSL=p.side==="long"?b.c<=p.sl:b.c>=p.sl;
+    if(hitTP)close(p,p.tp,"tp");else if(hitSL)close(p,p.sl,"sl");else return true;return false;});
+}
+function ageAndTimeout(){positions=positions.filter(p=>{p.left--;if(p.left<=0){close(p,bars.at(-2).c,"timeout");return false;}return true;});}
+function pnl(p,px){return (p.side==="long"?px-p.entry:p.entry-px)*POINT*p.qty;}
+function close(p,px,why){
+  const v=pnl(p,px)-COST*p.qty;trades.unshift({t:bars.at(-1).t,side:p.side,entry:p.entry,exit:px,why,v});
+  equity.push({t:bars.at(-1).t,v:trades.reduce((s,x)=>s+x.v,0)});
+}
+$("flatAll").onclick=()=>{const px=bars.at(-1).c;positions.forEach(p=>close(p,px,"manual"));positions=[];render();};
+$("pos").onclick=e=>{const i=e.target.dataset.close;if(i===undefined)return;const p=positions[i];close(p,bars.at(-1).c,"manual");positions.splice(i,1);render();};
+
+// ====================== 画图 ======================
+const cv=$("chart"),ctx=cv.getContext("2d"),ev=$("eq"),ectx=ev.getContext("2d");
+let hoverX=null,hoverY=null;
+function fit(c,g){const r=c.getBoundingClientRect(),d=devicePixelRatio||1;if(c.width!==Math.round(r.width*d)||c.height!==Math.round(r.height*d)){c.width=Math.round(r.width*d);c.height=Math.round(r.height*d);}g.setTransform(d,0,0,d,0,0);return[r.width,r.height];}
+const hm=t=>new Date(t).toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit",hour12:false});
+const md=t=>{const d=new Date(t);return`${d.getMonth()+1}/${d.getDate()}`;};
+function tlab(t,prev){ // 时间轴标签：日内显示时:分（跨天时显示日期），日线显示月/日，周线显示年/月
+  const d=new Date(t);
+  if(tf>=7*DAY)return`${d.getFullYear()}/${d.getMonth()+1}`;
+  if(tf>=DAY)return md(t);
+  if(!prev||new Date(prev.t).getDate()!==d.getDate())return md(t)+" "+hm(t);
+  return hm(t);}
+function tfull(t){const d=new Date(t);return tf>=DAY?`${tf>=7*DAY?L("","Week of "):""}${d.getFullYear()}/${md(t)}${tf>=7*DAY?L(" 那一周",""):""}`:`${md(t)} ${hm(t)}`;}
+
+function drawChart(){
+  const[W,H]=fit(cv,ctx);ctx.clearRect(0,0,W,H);
+  const padL=10,padR=74,padT=70,padB=26,cw=W-padL-padR,ch=H-padT-padB;
+  const vb=viewBars(),bw=8,gap=3,n=Math.min(vb.length,Math.floor(cw/(bw+gap)));const vis=vb.slice(-n);
+  let lo=Math.min(...vis.map(b=>b.l)),hi=Math.max(...vis.map(b=>b.h));
+  positions.forEach(p=>{lo=Math.min(lo,p.sl,p.tp);hi=Math.max(hi,p.sl,p.tp);});
+  const m=(hi-lo)*.08+.5;lo-=m;hi+=m;
+  const y=v=>padT+(hi-v)/(hi-lo)*ch, x=i=>padL+cw-(n-i)*(bw+gap)+gap/2;
+  // 网格和价格轴
+  ctx.font="11px -apple-system,PingFang SC,sans-serif";ctx.textBaseline="middle";
+  const stepV=niceStep((hi-lo)/6);
+  for(let v=Math.ceil(lo/stepV)*stepV;v<=hi;v+=stepV){ctx.strokeStyle="#262626";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(padL,Math.round(y(v))+.5);ctx.lineTo(W-padR,Math.round(y(v))+.5);ctx.stroke();ctx.fillStyle="#9c9c9c";ctx.textAlign="left";ctx.fillText(v.toFixed(1),W-padR+8,y(v));}
+  ctx.textAlign="center";ctx.textBaseline="top";
+  const every=Math.ceil(80/(bw+gap));ctx.fillStyle="#9c9c9c";
+  vis.forEach((b,i)=>{if((n-1-i)%every===0)ctx.fillText(tlab(b.t,vis[i-every]),x(i)+bw/2,H-padB+8);});
+  // K 线：涨 = 空心绿，跌 = 实心红（不只靠颜色区分）
+  vis.forEach((b,i)=>{
+    const up=b.c>=b.o,col=up?"#0aac23":"#eb6263",cx=x(i)+bw/2;
+    ctx.strokeStyle=col;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(cx,y(b.h));ctx.lineTo(cx,y(b.l));ctx.stroke();
+    const top=y(Math.max(b.o,b.c)),hgt=Math.max(1,Math.abs(y(b.o)-y(b.c)));
+    if(up){ctx.fillStyle="#191919";ctx.fillRect(x(i),top,bw,hgt);ctx.strokeRect(x(i)+.5,top+.5,bw-1,Math.max(0,hgt-1));}
+    else{ctx.fillStyle=col;ctx.fillRect(x(i),top,bw,hgt);}
+    b.marks.forEach(mk=>{const lg=mk.side==="long";ctx.fillStyle=lg?"#0aac23":"#eb6263";ctx.strokeStyle="#191919";ctx.lineWidth=2;
+      const ty=lg?y(b.l)+14:y(b.h)-14;ctx.beginPath();
+      if(lg){ctx.moveTo(cx,ty-6);ctx.lineTo(cx-6,ty+5);ctx.lineTo(cx+6,ty+5);}else{ctx.moveTo(cx,ty+6);ctx.lineTo(cx-6,ty-5);ctx.lineTo(cx+6,ty-5);}
+      ctx.closePath();ctx.stroke();ctx.fill();});
+  });
+  // 持仓的入场 / 止盈 / 止损线
+  const labels=[];
+  positions.forEach(p=>{
+    let i0=-1;vis.forEach((b,i)=>{if(b.t<=p.t0)i0=i;});const xs=i0<0?padL:x(i0);
+    [[L("入场","Entry"),p.entry,"#338ced"],[L("止盈","TP"),p.tp,"#0aac23"],[L("止损","SL"),p.sl,"#eb6263"]].forEach(([nm,v,col])=>{
+      const yy=Math.round(y(v))+.5;ctx.strokeStyle=col;ctx.lineWidth=2;ctx.setLineDash([6,4]);ctx.beginPath();ctx.moveTo(xs,yy);ctx.lineTo(W-padR,yy);ctx.stroke();ctx.setLineDash([]);
+      labels.push({yy,col,txt:nm+" "+v.toFixed(1)});});
+  });
+  labels.sort((a,b)=>a.yy-b.yy).forEach((l,i,a)=>{if(i&&l.yy-a[i-1].yy<20)l.yy=a[i-1].yy+20;});
+  labels.forEach(l=>{ctx.fillStyle=l.col;roundRect(W-padR+2,l.yy-9,padR-4,18,4);ctx.fill();ctx.fillStyle="#fff";ctx.textAlign="left";ctx.textBaseline="middle";ctx.fillText(l.txt,W-padR+6,l.yy);});
+  // 最新价
+  const lp=bars.at(-1).c,ly=Math.round(y(lp))+.5;ctx.strokeStyle="#6f6f6f";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(padL,ly);ctx.lineTo(W-padR,ly);ctx.stroke();
+  if(!positions.length){ctx.fillStyle="#efefef";roundRect(W-padR+2,ly-9,padR-4,18,4);ctx.fill();ctx.fillStyle="#191919";ctx.textAlign="left";ctx.textBaseline="middle";ctx.fillText(lp.toFixed(1),W-padR+6,ly);}
+  // 十字线 + 提示
+  const tip=$("tip");
+  if(hoverX!==null&&hoverX<W-padR&&hoverY>padT&&hoverY<H-padB){
+    const i=Math.max(0,Math.min(n-1,Math.round((hoverX-padL-cw)/(bw+gap)+n-.5)));const b=vis[i],cx=x(i)+bw/2;
+    ctx.strokeStyle="#555";ctx.lineWidth=1;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(cx,padT);ctx.lineTo(cx,H-padB);ctx.moveTo(padL,hoverY);ctx.lineTo(W-padR,hoverY);ctx.stroke();ctx.setLineDash([]);
+    const ch2=(b.c-b.o);tip.style.display="block";
+    tip.innerHTML=`${tfull(b.t)}<br>${L("开","O")} ${fmtP(b.o)}　${L("高","H")} ${fmtP(b.h)}<br>${L("低","L")} ${fmtP(b.l)}　${L("收","C")} ${fmtP(b.c)}<br><span class="${ch2>=0?"pos":"neg"}">${ch2>=0?"+":""}${ch2.toFixed(1)}</span>`+(b.marks.length?`<br>${b.marks[0].side==="long"?L("模型做多入场","Model long entry"):L("模型做空入场","Model short entry")} @ ${fmtP(b.marks[0].px)}`:"");
+    const tx=cx+14+tip.offsetWidth>W-padR?cx-14-tip.offsetWidth:cx+14;tip.style.left=tx+"px";tip.style.top=Math.max(padT,hoverY-40)+"px";
+  }else tip.style.display="none";
+}
+function roundRect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function niceStep(r){const p=Math.pow(10,Math.floor(Math.log10(r))),f=r/p;return(f<1.5?1:f<3?2:f<7?5:10)*p;}
+cv.addEventListener("mousemove",e=>{const r=cv.getBoundingClientRect();hoverX=e.clientX-r.left;hoverY=e.clientY-r.top;drawChart();});
+cv.addEventListener("mouseleave",()=>{hoverX=null;drawChart();});
+
+function drawEquity(){
+  const[W,H]=fit(ev,ectx);ectx.clearRect(0,0,W,H);
+  const pts=[...equity,{t:bars.at(-1).t,v:equity.at(-1).v+positions.reduce((s,p)=>s+pnl(p,bars.at(-1).c),0)}];
+  let lo=Math.min(0,...pts.map(p=>p.v)),hi=Math.max(0,...pts.map(p=>p.v));if(hi-lo<200){hi+=100;lo-=100;}
+  const pl=6,pr=70,pt=8,pb=8,y=v=>pt+(hi-v)/(hi-lo)*(H-pt-pb),x=i=>pl+i/(Math.max(1,pts.length-1))*(W-pl-pr);
+  ectx.font="11px -apple-system,PingFang SC,sans-serif";ectx.textBaseline="middle";
+  ectx.strokeStyle="#444";ectx.lineWidth=1;ectx.beginPath();ectx.moveTo(pl,Math.round(y(0))+.5);ectx.lineTo(W-pr,Math.round(y(0))+.5);ectx.stroke();
+  
+  ectx.strokeStyle="#338ced";ectx.lineWidth=2;ectx.lineJoin="round";ectx.beginPath();pts.forEach((p,i)=>i?ectx.lineTo(x(i),y(p.v)):ectx.moveTo(x(i),y(p.v)));ectx.stroke();
+  const last=pts.at(-1);if(Math.abs(y(last.v)-y(0))>=14){ectx.fillStyle="#9c9c9c";ectx.fillText("$0",W-pr+8,y(0));}ectx.fillStyle="#338ced";ectx.beginPath();ectx.arc(x(pts.length-1),y(last.v),4,0,7);ectx.fill();
+  ectx.fillStyle="#efefef";ectx.fillText(fmt$(last.v),W-pr+8,Math.min(H-10,Math.max(10,y(last.v))));
+}
+
+// ====================== 表格与数字 ======================
+function render(){
+  const b=bars.at(-1),first=bars[0];
+  $("lastPx").textContent=fmtP(b.c);const d=b.c-first.o;$("chg").innerHTML=`<span class="${d>=0?"pos":"neg"}">${d>=0?"+":""}${d.toFixed(1)}（${(d/first.o*100).toFixed(2)}%）</span>`;
+  const closed=trades.reduce((s,t)=>s+t.v,0),open=positions.reduce((s,p)=>s+pnl(p,b.c),0),tot=closed+open;
+  const cls=v=>v>0?"pos":v<0?"neg":"";
+  $("kTotal").innerHTML=`<span class="${cls(tot)}">${fmt$(tot)}</span> <span class="mut" style="font-size:14px">${(tot/startCap*100).toFixed(2)}%</span>`;
+  $("kEq").textContent=fmt$(startCap+tot,false);
+  $("kDay").innerHTML=`<span class="${cls(tot)}">${fmt$(tot)}</span>`;
+  $("kOpen").innerHTML=`<span class="${cls(open)}">${fmt$(open)}</span>`;
+  const w=trades.filter(t=>t.v>0).length;$("kWin").textContent=trades.length?`${Math.round(w/trades.length*100)}%（${w}/${trades.length}）`:"—";
+  $("pos").innerHTML=positions.map((p,i)=>{const v=pnl(p,b.c);return`<tr><td class="side-${p.side}">${p.side==="long"?L("多","Long"):L("空","Short")} ×${p.qty}</td><td>${fmtP(p.entry)}</td><td><span class="pos">${fmtP(p.tp)}</span> / <span class="neg">${fmtP(p.sl)}</span></td><td>${p.left}${L("分","m")}</td><td class="${cls(v)}">${fmt$(v)}</td><td><button class="small-btn" data-close="${i}">${L("平仓","Close")}</button></td></tr>`;}).join("");
+  $("posEmpty").classList.toggle("hidden",positions.length>0);
+  $("hist").innerHTML=trades.slice(0,8).map(t=>`<tr><td>${hm(t.t)}</td><td class="side-${t.side}">${t.side==="long"?L("多","Long"):L("空","Short")}</td><td>${fmtP(t.entry)}</td><td>${fmtP(t.exit)}</td><td>${{tp:L("止盈","TP"),sl:L("止损","SL"),timeout:L("超时","Timeout"),manual:L("手动平仓","Manual")}[t.why]}</td><td class="${cls(t.v)}">${fmt$(t.v)}</td></tr>`).join("");
+  $("histEmpty").classList.toggle("hidden",trades.length>0);
+  $("decision").textContent=L("这一分钟：","This minute: ")+decision;
+  const rate=nDecide?(nEnter/nDecide*100).toFixed(0):0;
+  $("decCount").textContent=L(`本次打开以来：判断 ${nDecide} 次，入场 ${nEnter} 次（${rate}%）`,`Since opening: ${nDecide} decisions, ${nEnter} entries (${rate}%)`);
+  $("sig").innerHTML=lastSig.map(s=>`<tr><td class="side-${s.s}">${L(`${s.s==="long"?"做多":"做空"} ${s.h} 分`,`${s.s==="long"?"Long":"Short"} ${s.h} min`)}</td><td style="${s.tp>=THRESH?"color:var(--text-primary);font-weight:700":""}">${(s.tp*100).toFixed(0)}%</td><td>${(s.sl*100).toFixed(0)}%</td><td class="mut">${(s.to*100).toFixed(0)}%</td></tr>`).join("");
+  drawChart();drawEquity();
+}
+addEventListener("resize",()=>{if(bars.length)render();});
+
+// ---------- 打开时恢复上次的连接和设置 ----------
+// 真实版本：先自动去连本机的 IB Gateway；连不上（比如 IB Gateway 没开）才回到第一步
+applyLang();
+(function restore(){
+  let sv=null;try{sv=JSON.parse(localStorage.getItem(SAVE_KEY));}catch(e){}
+  if(!sv)return;
+  $("simCap").value=sv.simCap;$("maxQty").value=sv.maxQty;$("dayLoss").value=sv.dayLoss;
+  $("detect").click();$("goLogin").click();pick(sv.mode);
+  if(sv.mode==="real"){$("realAck").checked=true;checkEnter();}
+  $("enter").click();
+})();
+</script>
+</body>
+</html>

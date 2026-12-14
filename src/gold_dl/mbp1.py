@@ -6,14 +6,26 @@ import time
 import databento as db
 import numpy as np
 
-from gold_dl.config import path
+from gold_dl.config import CFG, ROOT
 
 CHUNK = 5_000_000   # 每次读入的记录数，一个月的文件约 1–2 亿条，分块读避免内存不够
 
 
+def batch_dirs():
+    """config.yaml 的 paths.mbp1_batch：一个下载文件夹，或按时间先后列出的几个文件夹（例如往前补下的更早数据）"""
+    v = CFG["paths"]["mbp1_batch"]
+    return [ROOT / d for d in ([v] if isinstance(v, str) else v)]
+
+
 def files(src=None):
-    """MBP-1 下载目录（默认 config.yaml 的 mbp1_batch）下所有月度文件，按时间顺序"""
-    return sorted(glob.glob(f"{src or path('mbp1_batch')}/*.mbp-1.dbn.zst"))
+    """MBP-1 月度文件，按文件名里的日期排序（不按文件夹名：几个下载文件夹的名字和时间先后无关）。
+    src：一个文件夹、几个文件夹的列表，或不给（= config.yaml 的 mbp1_batch）。几个文件夹的日期不能重叠"""
+    dirs = batch_dirs() if src is None else ([src] if isinstance(src, (str, os.PathLike)) else list(src))
+    fs = sorted((fn for d in dirs for fn in glob.glob(f"{d}/*.mbp-1.dbn.zst")), key=os.path.basename)
+    span = [os.path.basename(fn).split(".")[0].split("-")[-2:] for fn in fs]   # glbx-mdp3-开始-结束
+    for (_, e0), (s1, _) in zip(span, span[1:]):
+        assert e0 < s1, f"MBP-1 文件日期重叠：…{e0} 之后是 {s1}…"
+    return fs
 
 
 def file_chunks(fn, count=CHUNK):

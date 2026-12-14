@@ -15,7 +15,7 @@ import pandas as pd
 from numpy.lib.stride_tricks import sliding_window_view
 
 from gold_dl.config import CFG, path, save_run_config
-from gold_dl.timeutil import bj_to_et
+from gold_dl.timeutil import bj_to_et, split_time
 
 # 参数都来自 config.yaml
 K_SL = CFG["labels"]["k_sl_grid"]
@@ -24,7 +24,10 @@ HS = CFG["labels"]["holding_min"]
 TICK = CFG["data"]["tick"]
 # 按时间顺序：训练、验证、测试、测试集 B；分界时刻固定写在 config.yaml（val_start、test_start、test_b_start，北京时间），
 # 前两个是原始数据有成交分钟的 70% 和 85% 处，固定下来后，加入新数据（测试集 B）不会移动分界
-T_VAL, T_TEST, T_TEST_B = (pd.Timestamp(CFG["split"][k]) for k in ["val_start", "test_start", "test_b_start"])
+T_VAL, T_TEST, T_TEST_B = (split_time(CFG["split"], k) for k in ["val_start", "test_start", "test_b_start"])   # split.tz 见 timeutil.split_time
+# split.train_pre_end（可不设）：这个时刻之前的行（往前补下的更早数据）标成 train_pre，单独导出给"加长训练集"的实验用；
+# 所有只用训练集拟合的参数和统计表都只看 train，不含 train_pre。不设时没有 train_pre，结果和原来完全相同
+T_PRE = pd.Timestamp(CFG["split"]["train_pre_end"]) if "train_pre_end" in CFG["split"] else None
 GAP = CFG["split"]["gap_min"]      # 每个分界处删掉的分钟数，避免前一段的标签用到后一段的价格
 FFILL_LIMIT = CFG["cleaning"]["quote_ffill_limit_min"]   # 没有报价更新的分钟，最多沿用前几分钟的盘口
 WIDE_MULT = CFG["cleaning"]["wide_spread_mult"]          # 极端点差阈值 = 训练集点差中位数的倍数
@@ -121,6 +124,8 @@ def build_labels(out, pre_roll_days=None):
     gap = pd.Timedelta(minutes=GAP)
     split = np.full(N, "", dtype=object)
     split[feat.index < t_val - gap] = "train"
+    if T_PRE is not None:
+        split[feat.index < T_PRE] = "train_pre"
     split[(feat.index >= t_val) & (feat.index < t_test - gap)] = "val"
     split[(feat.index >= t_test) & (feat.index < T_TEST_B - gap)] = "test"
     split[feat.index >= T_TEST_B] = "test_b"   # 测试集 B：只在 M6 最终评估时用一次，下面的统计表都不含它
