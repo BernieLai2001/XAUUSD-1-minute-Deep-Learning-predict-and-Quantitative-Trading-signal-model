@@ -101,3 +101,9 @@ venv/
 !/数据构建/*/config.yaml
 !/数据构建/*/*.sh
 /报告/论文/
+
+# ---------- Live display app: runtime state and local copies ----------
+/live/logs/
+/live/sim_state.json
+/live/sim_state.tmp
+/live/macro/

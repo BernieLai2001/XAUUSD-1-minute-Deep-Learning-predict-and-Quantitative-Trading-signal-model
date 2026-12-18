@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>黄金模型 · 实时（只显示）</title>
+<style>
+:root{
+  --bg:#111; --surface-1:#191919; --surface-2:#222; --line:#2e2e2e; --grid:#262626;
+  --text-primary:#efefef; --text-secondary:#9c9c9c; --text-muted:#6f6f6f;
+  --blue:#338ced; --up:#0aac23; --down:#eb6263; --warn:#fbb315; --critical:#dc3c3d; --radius:10px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text-primary);font:14px/1.45 -apple-system,"PingFang SC","Helvetica Neue",Arial,sans-serif}
+button{font:inherit;cursor:pointer}
+.banner{background:#2a2410;color:var(--warn);text-align:center;padding:6px;font-size:13px;border-bottom:1px solid #3a3215}
+.banner.err{background:#3a1414;color:#ff9c9c;border-color:#4a1818}
+.top{display:flex;align-items:center;gap:14px;padding:10px 16px;background:var(--surface-1);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.sym{font-weight:700;font-size:16px}
+.px{font-size:20px;font-variant-numeric:tabular-nums;font-weight:600}
+.chg{font-variant-numeric:tabular-nums;font-size:13px}
+.sp{flex:1}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;font-weight:600;background:#16304d;color:#8ec3f7}
+.tag.warn{background:#3a3215;color:var(--warn)}
+.grid{display:grid;grid-template-columns:1fr 380px;gap:12px;padding:12px;height:calc(100vh - 86px);min-height:560px}
+.panel{background:var(--surface-1);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px}
+.panel h3{margin:0 0 10px;font-size:13px;color:var(--text-secondary);font-weight:600}
+.right{display:flex;flex-direction:column;gap:12px;overflow:auto}
+#chartWrap{position:relative;padding:0;overflow:hidden}
+#chart{width:100%;height:100%;display:block}
+.toolbar{position:absolute;top:8px;left:12px;right:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start}
+.tfs{display:flex;gap:2px;background:#222;border:1px solid var(--line);border-radius:8px;padding:2px}
+.tfs button{background:transparent;border:0;color:var(--text-secondary);font-size:12px;padding:4px 7px;border-radius:6px}
+.tfs button.on{background:#383838;color:var(--text-primary);font-weight:600}
+.tip{position:absolute;pointer-events:none;background:#2b2b2b;border:1px solid #3a3a3a;border-radius:8px;padding:8px 10px;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;display:none}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:13px}
+th{color:var(--text-secondary);font-weight:500;text-align:right;padding:5px 4px;border-bottom:1px solid var(--line)}
+td{text-align:right;padding:6px 4px;border-bottom:1px solid #242424}
+th:first-child,td:first-child{text-align:left}
+.side-long::before{content:"▲ ";color:var(--up)} .side-short::before{content:"▼ ";color:var(--down)}
+.pos{color:var(--up)} .neg{color:var(--down)} .mut{color:var(--text-secondary)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:13px}
+.kv div:nth-child(odd){color:var(--text-secondary)}
+.kv div:nth-child(even){text-align:right;font-variant-numeric:tabular-nums}
+.empty{color:var(--text-muted);font-size:13px;padding:6px 0}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle;background:#6f6f6f}
+.dot.ok{background:var(--up)} .dot.warn{background:var(--warn)} .dot.bad{background:var(--critical)}
+.lang-btn{position:fixed;top:3px;right:10px;z-index:9;background:#333;border:1px solid #444;color:#efefef;border-radius:6px;font-size:12px;padding:2px 10px}
+.tfs{flex-wrap:wrap}
+.left{display:grid;grid-template-rows:1fr 230px;gap:12px;min-height:0}
+.bottom{display:grid;grid-template-columns:3fr 2fr;gap:12px;min-height:0}
+.bottom .panel{overflow:auto}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+.kpi .l{color:var(--text-secondary);font-size:12px}.kpi .v{font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}
+.kpi.big{grid-column:1/-1}.kpi.big .v{font-size:26px}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:8px;padding:8px 12px;font-weight:600}
+.btn.long{background:var(--up)}.btn.short{background:var(--down)}.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text-primary)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.small-btn{background:transparent;border:1px solid var(--line);color:var(--text-primary);border-radius:6px;padding:2px 6px;font-size:12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+select,input[type=number]{background:var(--surface-2);border:1px solid var(--line);color:var(--text-primary);border-radius:8px;padding:6px 8px;font:inherit}
+input[type=number]{width:80px}
+.switch{display:flex;align-items:center;gap:8px;color:var(--text-secondary)}
+.switch input{width:36px;height:20px;appearance:none;background:#444;border-radius:999px;position:relative;cursor:pointer;margin:0}
+.switch input::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:2px;left:2px;transition:.15s}
+.switch input:checked{background:var(--up)}.switch input:checked::after{left:18px}
+.decision{background:#222;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;margin-top:10px}
+.err{color:var(--down);font-size:12px;margin-top:6px}
+td,th{white-space:nowrap}
+.notes{font-size:12px;color:var(--text-secondary);margin-top:8px;display:flex;flex-direction:column;gap:2px}
+</style>
+</head>
+<body>
+<button id="langBtn" class="lang-btn">English</button>
+<div class="banner" id="banner"></div>
+<div class="top">
+  <span class="sym"><span data-en="Gold futures">黄金期货</span> <span id="contract" class="mut">—</span></span>
+  <span class="px" id="lastPx">—</span>
+  <span class="chg" id="chg">—</span>
+  <span class="tag" id="acctTag">—</span>
+  <span class="tag warn" id="dataTag">—</span>
+  <span class="sp"></span>
+  <span class="mut" id="conn"><span class="dot"></span>—</span>
+</div>
+<div class="grid">
+  <div class="left">
+  <div class="panel" id="chartWrap">
+    <canvas id="chart"></canvas>
+    <div class="toolbar" id="toolbar"><div class="tfs" id="tfs"></div><div class="tfs" id="inds"></div></div>
+    <div class="tip" id="tip"></div>
+  </div>
+  <div class="bottom">
+    <div class="panel">
+      <h3><span data-en="Open positions (paper, local)">当前持仓（本地模拟）</span> <button class="small-btn" id="closeAll" data-en="Close all" style="float:right">全部平仓</button></h3>
+      <table><thead><tr><th data-en="Side · hold">方向 · 持有</th><th data-en="Entry">入场</th><th data-en="TP / SL">止盈 / 止损</th><th data-en="Left">剩余</th><th data-en="Unrealized">浮盈</th><th></th></tr></thead><tbody id="pos"></tbody></table>
+      <div class="empty" id="posEmpty" data-en="No open positions">现在没有持仓</div>
+    </div>
+    <div class="panel">
+      <h3 data-en="Closed trades">已平仓</h3>
+      <table><thead><tr><th data-en="Time">时间</th><th data-en="Side">方向</th><th data-en="Entry">入场</th><th data-en="Exit">出场</th><th data-en="Result">结果</th><th data-en="P&amp;L">盈亏</th></tr></thead><tbody id="hist"></tbody></table>
+      <div class="empty" id="histEmpty" data-en="No closed trades yet">还没有平仓的交易</div>
+    </div>
+  </div>
+  </div>
+  <div class="right">
+    <div class="panel">
+      <h3 data-en="Paper trading (local, no orders sent to IBKR)">模拟交易（只在本机记账，不发单给盈透）</h3>
+      <div class="kpis">
+        <div class="kpi big"><div class="l" data-en="Total P&amp;L">总盈亏</div><div class="v" id="kTotal">—</div></div>
+        <div class="kpi"><div class="l" data-en="Equity">权益</div><div class="v" id="kEq">—</div></div>
+        <div class="kpi"><div class="l" data-en="Today">今天</div><div class="v" id="kDay">—</div></div>
+        <div class="kpi"><div class="l" data-en="Unrealized">浮动盈亏</div><div class="v" id="kOpen">—</div></div>
+        <div class="kpi"><div class="l" data-en="Win rate">胜率</div><div class="v" id="kWin">—</div></div>
+      </div>
+      <div class="row">
+        <button class="btn long" id="buy" data-en="Buy">做多</button>
+        <button class="btn short" id="sell" data-en="Sell">做空</button>
+        <select id="hold"><option value="15">15</option><option value="30">30</option><option value="60">60</option></select><span class="mut" data-en="min hold">分钟</span>
+        <span class="mut" data-en="Qty">手数</span><input type="number" id="qty" min="1" max="10" step="1" value="1" style="width:56px">
+      </div>
+      <div class="notes" id="ruleNote"></div>
+      <div class="row">
+        <label class="switch"><input type="checkbox" id="auto"><span data-en="Model auto-trades">模型自动交易</span></label>
+        <span class="mut" data-en="threshold">阈值</span><input type="number" id="thresh" min="0.05" max="0.95" step="0.01" value="0.44">
+      </div>
+      <div class="decision" id="decision"></div>
+      <div class="row"><button class="small-btn" id="reset" data-en="Reset paper account">重置模拟账户</button><input type="number" id="cap" value="100000" step="1000" style="width:110px"></div>
+      <div class="err" id="simErr"></div>
+    </div>
+    <div class="panel">
+      <h3 data-en="Model signal (latest minute)">模型信号（最新一分钟）</h3>
+      <table><thead><tr><th data-en="Side · hold">方向 · 持有</th><th data-en="TP first">先到止盈</th><th data-en="SL first">先到止损</th><th data-en="Timeout">超时</th></tr></thead><tbody id="sig"></tbody></table>
+      <div class="empty" id="sigEmpty"></div>
+      <div class="notes" id="sigNote"></div>
+    </div>
+    <div class="panel">
+      <h3 data-en="Data status">数据状态</h3>
+      <div class="kv">
+        <div data-en="Last 1-min bar">最后一根 K 线</div><div id="lastBar">—</div>
+        <div data-en="Data delay">行情延迟</div><div id="lag">—</div>
+        <div data-en="60-min window">60 分钟窗口</div><div id="win">—</div>
+        <div>ATR(14)</div><div id="atr">—</div>
+        <div data-en="Page updated">页面更新</div><div id="upd">—</div>
+      </div>
+      <div class="notes" id="macro"></div>
+    </div>
+    <div class="panel">
+      <h3 data-en="IBKR paper account (read-only)">盈透模拟账户（只读）</h3>
+      <div class="kv">
+        <div data-en="Account">账户</div><div id="acct">—</div>
+        <div data-en="Net liquidation">净值</div><div id="netliq">—</div>
+        <div data-en="Cash">现金</div><div id="cash">—</div>
+      </div>
+      <div class="notes" data-en="Nothing on this page sends orders to IBKR.">这个页面不会向盈透发送任何订单。</div>
+    </div>
+  </div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+// ---------- 中文 / English（和原型共用同一个设置） ----------
+let lang=localStorage.getItem("gold_app_lang")||"zh";
+const L=(zh,en)=>lang==="en"?en:zh;
+function applyLang(){
+  document.documentElement.lang=lang==="en"?"en":"zh-CN";
+  document.title=L("黄金模型 · 实时（只显示）","Gold model · live (display only)");
+  document.querySelectorAll("[data-en]").forEach(el=>{if(el.dataset.zh===undefined)el.dataset.zh=el.innerHTML;el.innerHTML=lang==="en"?el.dataset.en:el.dataset.zh;});
+  $("langBtn").textContent=lang==="en"?"中文":"English";
+  buildTfs();buildInds();render();
+}
+$("langBtn").onclick=()=>{lang=lang==="en"?"zh":"en";localStorage.setItem("gold_app_lang",lang);applyLang();};
+// 服务器发来的中文提示，在英文界面下翻译
+function tr(x){
+  if(lang!=="en"||!x)return x;
+  return x.replace(/^(\w+) 更新到 (.+)$/,"$1 updated to $2")
+    .replace(/^(\w+) 更新失败（(\w+)），沿用旧数据$/,"$1 update failed ($2), using old data")
+    .replace(/^(\w+) 最近一次公布是 (\S+)，已经 (\d+) 天，可能有新一期没加进来$/,"$1 last release $2 ($3 days ago); a newer one may be missing")
+    .replace(/^模型已加载：(\d+) 个种子$/,"Model loaded: $1 seeds")
+    .replace(/^模型没有加载（(\w+)）：只显示行情和特征$/,"Model not loaded ($1): showing prices and features only")
+    .replace(/^出错：/,"Error: ").replace(/^启动中$/,"Starting");
+}
+
+// ---------- 周期 ----------
+// src：m=1 分钟线（3 天）、h=小时线（60 天）、d=日线（5 年）；n=合并几根；cal=按日历合并（周/月）
+const MIN=60e3, HOUR=3600e3, DAY=86400e3;
+const TFS=[
+  ["1分","1m","m",1],["2分","2m","m",2],["3分","3m","m",3],["5分","5m","m",5],["10分","10m","m",10],["15分","15m","m",15],["30分","30m","m",30],
+  ["1小时","1H","h",1],["2小时","2H","h",2],["4小时","4H","h",4],
+  ["日","1D","d",1],["周","1W","d","w"],["月","1M","d","mo"]];
+let tfi=+(localStorage.getItem("gold_live_tf")||0); if(!(tfi in TFS))tfi=0;
+let S=null, hover=null;
+function buildTfs(){
+  $("tfs").innerHTML=TFS.map((t,i)=>`<button data-i="${i}" class="${i===tfi?"on":""}">${L(t[0],t[1])}</button>`).join("");
+}
+$("tfs").onclick=e=>{const i=e.target.dataset.i;if(i===undefined)return;tfi=+i;localStorage.setItem("gold_live_tf",tfi);buildTfs();hover=null;pan=0;draw();};
+
+// 小时线、日线每 10 分钟才从盈透补一次；最后一段用最新的 1 分钟线重新合成，让大周期的最新一根也跟着实时动
+const ETF=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"});
+function tradeDate(t){   // 期货交易日：美东 18:00 开盘算下一天
+  const p=Object.fromEntries(ETF.formatToParts(new Date(t)).map(x=>[x.type,x.value]));
+  return Date.UTC(+p.year,+p.month-1,+p.day)+(+p.hour>=18?DAY:0);
+}
+function mergeLive(long,mins,src){
+  if(!long.length||!mins||!mins.length)return long;
+  const lastT=long.at(-1)[0],key=src==="h"?(t=>Math.floor(t/HOUR)*HOUR):tradeDate;
+  if(key(mins[0][0])>=lastT)return long;            // 分钟线没覆盖到最后一根的开头，合不出完整的一根，就不动
+  const agg=new Map();
+  for(const b of mins){const k=key(b[0]);if(k<lastT)continue;const a=agg.get(k);
+    if(!a)agg.set(k,[k,b[1],b[2],b[3],b[4],b[5]]);else{a[2]=Math.max(a[2],b[2]);a[3]=Math.min(a[3],b[3]);a[4]=b[4];a[5]+=b[5];}}
+  if(!agg.size)return long;
+  return long.filter(b=>b[0]<lastT).concat([...agg.values()].sort((a,b)=>a[0]-b[0]));
+}
+function series(){
+  const [, , src, n]=TFS[tfi];
+  let raw=(src==="m"?S?.bars:src==="h"?S?.bars_1h:S?.bars_1d)||[];
+  if(src!=="m")raw=mergeLive(raw,S?.bars,src);
+  const key=src==="m"?(t=>Math.floor(t/(n*MIN))*n*MIN)
+          :src==="h"?(t=>Math.floor(t/(n*HOUR))*n*HOUR)
+          :n==="w"?(t=>{const d=new Date(t),w=(d.getUTCDay()+6)%7;return t-w*DAY;})          // 周一开始
+          :n==="mo"?(t=>{const d=new Date(t);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1);})
+          :(t=>t);
+  const out=[];let cur=null;
+  for(const b of raw){const k=key(b[0]);
+    if(!cur||cur.t!==k){cur={t:k,o:b[1],h:b[2],l:b[3],c:b[4],v:b[5]};out.push(cur);}
+    else{cur.h=Math.max(cur.h,b[2]);cur.l=Math.min(cur.l,b[3]);cur.c=b[4];cur.v+=b[5];}}
+  return out;
+}
+
+// ---------- 时间格式 ----------
+const pad=n=>String(n).padStart(2,"0");
+const isDaily=()=>TFS[tfi][2]==="d";
+const hm=t=>{const d=new Date(t);return pad(d.getHours())+":"+pad(d.getMinutes());};
+const md=t=>{const d=new Date(t);return (d.getMonth()+1)+"/"+d.getDate();};
+const umd=t=>{const d=new Date(t);return (d.getUTCMonth()+1)+"/"+d.getUTCDate();};          // 日线是交易日日期，用 UTC 读
+const uym=t=>{const d=new Date(t);return d.getUTCFullYear()+"/"+(d.getUTCMonth()+1);};
+function tlab(t,prev){
+  const k=TFS[tfi][3];
+  if(k==="mo")return uym(t);
+  if(isDaily())return prev!=null&&new Date(prev).getUTCFullYear()!==new Date(t).getUTCFullYear()?new Date(t).getUTCFullYear()+"/"+umd(t):umd(t);
+  return prev!=null&&md(prev)!==md(t)?md(t)+" "+hm(t):hm(t);
+}
+function tfull(t){
+  const k=TFS[tfi][3];
+  if(k==="mo")return uym(t);
+  if(k==="w")return L(`${new Date(t).getUTCFullYear()}/${umd(t)} 那一周`,`Week of ${new Date(t).getUTCFullYear()}/${umd(t)}`);
+  if(isDaily())return `${new Date(t).getUTCFullYear()}/${umd(t)}`;
+  return `${md(t)} ${hm(t)}`;
+}
+const money=v=>v==null?"—":"$ "+v.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const pct=x=>(x*100).toFixed(0)+"%";
+
+// ---------- 指标：布林带 (89, 2)、MACD (12, 26, 9) ----------
+let IND=Object.assign({boll:true,macd:true},JSON.parse(localStorage.getItem("gold_live_ind")||"{}"));
+function buildInds(){$("inds").innerHTML=[["boll","BOLL(89,2)"],["macd","MACD(12,26,9)"]].map(([k,n])=>`<button data-k="${k}" class="${IND[k]?"on":""}">${n}</button>`).join("");}
+$("inds").onclick=e=>{const k=e.target.dataset.k;if(!k)return;IND[k]=!IND[k];localStorage.setItem("gold_live_ind",JSON.stringify(IND));buildInds();draw();};
+function ema(a,n){const k=2/(n+1);let e=null;return a.map(v=>e=e==null?v:e+k*(v-e));}
+function boll(c,n=89,m=2){
+  return c.map((_,i)=>{if(i<n-1)return null;let s=0;for(let j=i-n+1;j<=i;j++)s+=c[j];const mu=s/n;
+    let v=0;for(let j=i-n+1;j<=i;j++)v+=(c[j]-mu)**2;const sd=Math.sqrt(v/n);return{mid:mu,up:mu+m*sd,dn:mu-m*sd};});
+}
+function macd(c){const f=ema(c,12),sl=ema(c,26),dif=f.map((v,i)=>v-sl[i]),dea=ema(dif,9);
+  return dif.map((v,i)=>i<25?null:{dif:v,dea:dea[i],hist:v-dea[i]});}   // 前 25 根 EMA26 还没稳定，不画
+const COL={mid:"#f5c542",band:"#4cc9f0",dif:"#f5c542",dea:"#c77dff"};
+
+// ---------- K 线图 ----------
+// 平移和缩放：pan = 右边藏起来的 K 线根数；barW = 每根 K 线占多宽（像素）
+let pan=0,barW=7,lastGeom=null,drag=null;
+function fit(c,g){const r=c.getBoundingClientRect(),d=devicePixelRatio||1;if(c.width!==Math.round(r.width*d)||c.height!==Math.round(r.height*d)){c.width=Math.round(r.width*d);c.height=Math.round(r.height*d);}g.setTransform(d,0,0,d,0,0);return[r.width,r.height];}
+function niceStep(r){const p=Math.pow(10,Math.floor(Math.log10(r))),f=r/p;return(f<1.5?1:f<3?2:f<7?5:10)*p;}
+const cv=$("chart"),ctx=cv.getContext("2d");
+function line(xs,ys,color){ctx.strokeStyle=color;ctx.lineWidth=1.5;ctx.beginPath();let on=false;
+  xs.forEach((x,i)=>{const y=ys[i];if(y==null){on=false;return;}on?ctx.lineTo(x,y):ctx.moveTo(x,y);on=true;});ctx.stroke();ctx.lineWidth=1;}
+function legend(parts,x0,y0){let x=x0;ctx.textBaseline="top";ctx.font="11px -apple-system,sans-serif";
+  for(const[t,c]of parts){ctx.fillStyle=c;ctx.fillText(t,x,y0);x+=ctx.measureText(t).width+10;}}
+function draw(){
+  const[W,H]=fit(cv,ctx);ctx.clearRect(0,0,W,H);
+  const all=series();ctx.font="11px -apple-system,sans-serif";
+  const tbH=$("toolbar").offsetHeight;
+  if(!all.length){ctx.fillStyle="#6f6f6f";ctx.textBaseline="top";ctx.fillText(S?L("这个周期还没有数据（程序启动后会拉取）","No data for this timeframe yet"):L("等待行情…","Waiting for data…"),20,tbH+24);return;}
+  const padL=10,padR=64,padT=tbH+38,padB=26,cw=W-padL-padR,ch=H-padT-padB;
+  const gap=22,mh=IND.macd?Math.round(ch*0.24):0,mainH=ch-(IND.macd?mh+gap:0);
+  const c=all.map(b=>b.c),BB=IND.boll?boll(c):null,MD=IND.macd?macd(c):null;
+  const nv=Math.max(20,Math.floor(cw/barW));
+  // 指标要先有一段数据才算得出来（布林带 89 根、MACD 26 根）；这段预热的 K 线不显示，保证看到的每一根都带指标
+  const w0=IND.boll&&all.length>=89+40?88:IND.macd&&all.length>=26+40?25:0;
+  pan=Math.max(0,Math.min(pan,Math.max(0,all.length-w0-nv)));
+  const end=all.length-Math.round(pan),off=Math.max(w0,end-nv),bars=all.slice(off,end),n=bars.length,bw=cw/nv;
+  lastGeom={padL,padR,cw,bw,total:all.length};
+  const bb=BB?BB.slice(off,end):null,md=MD?MD.slice(off,end):null;
+  let lo=Math.min(...bars.map(b=>b.l)),hi=Math.max(...bars.map(b=>b.h));
+  if(bb)bb.forEach(v=>{if(v){lo=Math.min(lo,v.dn);hi=Math.max(hi,v.up);}});
+  const m=(hi-lo)*0.06||1;lo-=m;hi+=m;
+  const y=p=>padT+(hi-p)/(hi-lo)*mainH, x=i=>padL+i*bw+bw/2, xs=bars.map((_,i)=>x(i));
+  const st=niceStep((hi-lo)/6);ctx.textBaseline="middle";
+  for(let p=Math.ceil(lo/st)*st;p<=hi;p+=st){ctx.strokeStyle="#262626";ctx.beginPath();ctx.moveTo(padL,y(p));ctx.lineTo(W-padR,y(p));ctx.stroke();ctx.fillStyle="#9c9c9c";ctx.fillText(p.toFixed(st<1?1:0),W-padR+8,y(p));}
+  // 布林带：先画带子底色，再画 K 线，最后画三条线
+  if(bb){ctx.fillStyle="rgba(76,201,240,0.07)";let first=-1;
+    for(let i=0;i<n;i++){if(!bb[i])continue;if(first<0){first=i;ctx.beginPath();ctx.moveTo(xs[i],y(bb[i].up));}else ctx.lineTo(xs[i],y(bb[i].up));}
+    if(first>=0){for(let i=n-1;i>=first;i--)ctx.lineTo(xs[i],y(bb[i].dn));ctx.closePath();ctx.fill();}}
+  bars.forEach((b,i)=>{const up=b.c>=b.o;ctx.strokeStyle=ctx.fillStyle=up?"#0aac23":"#eb6263";
+    ctx.beginPath();ctx.moveTo(x(i),y(b.h));ctx.lineTo(x(i),y(b.l));ctx.stroke();
+    const top=y(Math.max(b.o,b.c)),h=Math.max(1,Math.abs(y(b.o)-y(b.c)));ctx.fillRect(x(i)-Math.max(1,bw*0.35),top,Math.max(2,bw*0.7),h);});
+  if(bb){line(xs,bb.map(v=>v&&y(v.up)),COL.band);line(xs,bb.map(v=>v&&y(v.dn)),COL.band);line(xs,bb.map(v=>v&&y(v.mid)),COL.mid);}
+  const last=all.at(-1);if(last.c>=lo&&last.c<=hi){ctx.setLineDash([4,4]);ctx.strokeStyle="#338ced";ctx.beginPath();ctx.moveTo(padL,y(last.c));ctx.lineTo(W-padR,y(last.c));ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle="#338ced";ctx.fillRect(W-padR+2,y(last.c)-9,padR-4,18);ctx.fillStyle="#fff";ctx.textBaseline="middle";ctx.fillText(last.c.toFixed(1),W-padR+8,y(last.c));}
+  if(pan>=1){ctx.fillStyle="#6f6f6f";ctx.textBaseline="top";const t=L("历史位置 · 双击回到最新","Viewing history · double-click to return");ctx.fillText(t,W-padR-ctx.measureText(t).width-4,tbH+16);}
+  // 悬停的那一根（没有悬停就用最新一根）给图例取数
+  let hi_=hover!=null?Math.floor((hover.x-padL)/bw):n-1;if(hi_<0||hi_>=n)hi_=n-1;
+  if(bb){const v=bb[hi_];legend([["BOLL(89,2)","#9c9c9c"],[`${L("上","UP")} ${v?v.up.toFixed(1):"—"}`,COL.band],[`${L("中","MID")} ${v?v.mid.toFixed(1):"—"}`,COL.mid],[`${L("下","LOW")} ${v?v.dn.toFixed(1):"—"}`,COL.band]].concat(v?[]:[[L("（需要 89 根 K 线）","(needs 89 bars)"),"#6f6f6f"]]),padL+4,tbH+16);}
+  // MACD 副图
+  if(md){const top=padT+mainH+gap,vals=md.filter(Boolean).flatMap(v=>[v.dif,v.dea,v.hist]);
+    let a=Math.max(...vals.map(Math.abs),1e-9)*1.1;const yy=v=>top+mh/2-v/a*(mh/2);
+    ctx.strokeStyle="#2e2e2e";ctx.strokeRect(padL,top,cw,mh);
+    ctx.strokeStyle="#262626";ctx.beginPath();ctx.moveTo(padL,yy(0));ctx.lineTo(W-padR,yy(0));ctx.stroke();
+    ctx.fillStyle="#9c9c9c";ctx.textBaseline="middle";const fa=a>=10?0:a>=1?1:2;
+    [a/1.1,0,-a/1.1].forEach(v=>ctx.fillText(v.toFixed(fa),W-padR+8,yy(v)));
+    md.forEach((v,i)=>{if(!v)return;ctx.fillStyle=v.hist>=0?"#0aac23":"#eb6263";const y0=yy(0),y1=yy(v.hist);ctx.fillRect(x(i)-Math.max(1,bw*0.3),Math.min(y0,y1),Math.max(1.5,bw*0.6),Math.max(1,Math.abs(y1-y0)));});
+    line(xs,md.map(v=>v&&yy(v.dif)),COL.dif);line(xs,md.map(v=>v&&yy(v.dea)),COL.dea);
+    const v=md[hi_];legend([["MACD(12,26,9)","#9c9c9c"],[`DIF ${v?v.dif.toFixed(2):"—"}`,COL.dif],[`DEA ${v?v.dea.toFixed(2):"—"}`,COL.dea],[`MACD ${v?v.hist.toFixed(2):"—"}`,v&&v.hist<0?"#eb6263":"#0aac23"]],padL+4,top+4);}
+  // 时间轴
+  ctx.textBaseline="top";ctx.font="11px -apple-system,sans-serif";const every=Math.ceil(80/bw);let prev=null;
+  bars.forEach((b,i)=>{if(i%every)return;const s=tlab(b.t,prev);ctx.fillStyle="#9c9c9c";ctx.fillText(s,Math.max(padL,x(i)-ctx.measureText(s).width/2),H-padB+7);prev=b.t;});
+  // 十字线和提示框
+  if(hover!=null){const i=Math.floor((hover.x-padL)/bw);const tip=$("tip");if(i>=0&&i<bars.length){const b=bars[i];
+    ctx.strokeStyle="#555";ctx.beginPath();ctx.moveTo(x(i),padT);ctx.lineTo(x(i),H-padB);ctx.stroke();
+    tip.style.display="block";tip.innerHTML=`${tfull(b.t)}<br>${L("开","O")} ${b.o.toFixed(1)}　${L("高","H")} ${b.h.toFixed(1)}<br>${L("低","L")} ${b.l.toFixed(1)}　${L("收","C")} ${b.c.toFixed(1)}<br><span class="mut">${L("成交量","Volume")} ${Math.round(b.v).toLocaleString()}</span>`;
+    tip.style.left=(hover.x+14+170>W?hover.x-184:hover.x+14)+"px";tip.style.top=(padT+8)+"px";}else tip.style.display="none";}
+}
+cv.addEventListener("wheel",e=>{e.preventDefault();if(!lastGeom)return;
+  if(e.ctrlKey){barW=Math.max(2,Math.min(30,barW*Math.exp(-e.deltaY*0.01)));}      // 捏合 / Ctrl+滚轮：缩放
+  else{const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;pan-=d/lastGeom.bw;}   // 左右滑：往前往后看
+  draw();},{passive:false});
+cv.addEventListener("mousedown",e=>{drag={x:e.clientX,pan};cv.style.cursor="grabbing";});
+addEventListener("mouseup",()=>{drag=null;cv.style.cursor="";});
+addEventListener("mousemove",e=>{if(drag&&lastGeom){pan=drag.pan+(e.clientX-drag.x)/lastGeom.bw;draw();}});
+cv.addEventListener("dblclick",()=>{pan=0;barW=7;draw();});
+cv.onmousemove=e=>{const r=cv.getBoundingClientRect();hover={x:e.clientX-r.left};draw();};
+cv.onmouseleave=()=>{hover=null;$("tip").style.display="none";draw();};
+addEventListener("resize",draw);
+
+// ---------- 面板 ----------
+function render(){
+  const delayed=S?S.delayed!==false:true;
+  $("banner").textContent=L(`本地模拟交易 · 不向盈透下单 · ${delayed?"延迟行情（约 10–15 分钟）":"实时行情"} · 行情来自盈透模拟账户`,`Local paper trading · no orders to IBKR · ${delayed?"delayed data (~10–15 min)":"real-time data"} · prices from IBKR paper account`);
+  $("dataTag").textContent=delayed?L("延迟行情","Delayed"):L("实时行情","Real-time");
+  if(!S){$("conn").innerHTML=`<span class="dot warn"></span>${L("连接中…","Connecting…")}`;draw();return;}
+  const ok=S.status==="running"&&!S.message;
+  $("conn").innerHTML=`<span class="dot ${ok?"ok":S.message?"bad":"warn"}"></span>${S.message?tr(S.message):S.status==="running"?L("已连接 IB Gateway","Connected to IB Gateway"):L("启动中…","Starting…")}`;
+  $("contract").textContent=S.contract||"—";
+  if(S.account){$("acctTag").textContent=(S.account.paper?L("模拟账户 ","Paper "):L("⚠ 非模拟账户 ","⚠ Not paper "))+S.account.masked;$("acct").textContent=S.account.masked;
+    $("netliq").textContent=money(S.account.net_liq);$("cash").textContent=money(S.account.cash);}
+  const raw=S.bars||[];
+  if(raw.length){const l=raw.at(-1),dayAgo=raw.find(b=>b[0]>=l[0]-DAY)||raw[0];
+    $("lastPx").textContent=l[4].toFixed(1);const d=l[4]-dayAgo[4];
+    $("chg").innerHTML=`<span class="${d>=0?"pos":"neg"}">${d>=0?"+":""}${d.toFixed(1)}（${(d/dayAgo[4]*100).toFixed(2)}%）</span> <span class="mut">${L("24 小时","24h")}</span>`;
+    $("lastBar").textContent=`${md(l[0])} ${hm(l[0])}`;}
+  $("lag").innerHTML=S.lag_min==null?"—":`<span class="${S.lag_min>20?"neg":""}">${S.lag_min} ${L("分钟","min")}</span>`;
+  $("win").innerHTML=S.window_ok==null?"—":S.window_ok?`<span class="pos">${L("完整","Complete")}</span>`:`<span class="neg">${L("不完整","Incomplete")}</span> <span class="mut">${S.window_note||""}</span>`;
+  $("atr").textContent=S.atr==null?"—":S.atr.toFixed(2);
+  $("upd").textContent=new Date().toLocaleTimeString(lang==="en"?"en-US":"zh-CN");
+  $("macro").innerHTML=(S.macro_notes||[]).map(x=>`<span>${tr(x)}</span>`).join("");
+  const P=S.probs;
+  $("sigEmpty").style.display=P?"none":"";
+  $("sigEmpty").textContent=tr(S.model_note)||L("模型还没有加载：只显示行情","Model not loaded: prices only");
+  $("sig").innerHTML=(P||[]).map(s=>{const best=P.every(o=>o.tp<=s.tp);
+    return `<tr><td class="side-${s.side}">${L(s.side==="long"?"做多":"做空",s.side==="long"?"Long":"Short")} ${s.h} ${L("分","min")}</td><td style="${best?"font-weight:700":""}">${pct(s.tp)}</td><td>${pct(s.sl)}</td><td class="mut">${pct(s.to)}</td></tr>`;}).join("");
+  renderSim();
+  $("sigNote").textContent=P?L("概率来自 3 个种子的平均。","Average of 3 seeds."):"";
+  draw();
+}
+// ---------- 本地模拟交易 ----------
+const sgn$=v=>(v>0?"+":v<0?"−":"")+"$"+Math.abs(v).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const cls=v=>v>0?"pos":v<0?"neg":"";
+let editing=false;
+["thresh","qty","cap"].forEach(id=>{$(id).onfocus=()=>editing=true;$(id).onblur=()=>editing=false;});
+async function act(a){
+  try{const r=await fetch("/api/sim",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(a)});const j=await r.json();
+    $("simErr").textContent=j.error?tr2(j.error):"";if(S)S.sim=j.sim;render();}
+  catch(e){$("simErr").textContent=L("操作失败：连不上本地程序","Failed: cannot reach the local program");}
+}
+function tr2(x){return lang!=="en"?x:x.replace("还没有行情，不能下单","No price yet").replace("参数不对","Bad parameters");}
+$("buy").onclick=()=>act({action:"open",side:"long",hold:+$("hold").value});
+$("sell").onclick=()=>act({action:"open",side:"short",hold:+$("hold").value});
+$("closeAll").onclick=()=>act({action:"close_all"});
+$("auto").onchange=()=>act({action:"settings",auto:$("auto").checked});
+$("thresh").onchange=()=>act({action:"settings",thresh:+$("thresh").value});
+$("qty").onchange=()=>act({action:"settings",qty:+$("qty").value});
+$("reset").onclick=()=>{if(confirm(L(`把模拟账户重置为 $${(+$("cap").value).toLocaleString()}？持仓和记录会清空。`,`Reset the paper account to $${(+$("cap").value).toLocaleString()}? Positions and history will be cleared.`)))act({action:"reset",capital:+$("cap").value});};
+$("pos").onclick=e=>{const id=e.target.dataset.close;if(id)act({action:"close",id:+id});};
+const RES={tp:["止盈","TP"],sl:["止损","SL"],timeout:["超时","Timeout"],manual:["手动","Manual"]};
+function renderSim(){
+  const m=S&&S.sim;if(!m)return;
+  const total=m.equity_now-m.capital;
+  $("kTotal").innerHTML=`<span class="${cls(total)}">${sgn$(total)}</span>`;
+  $("kEq").textContent=money(m.equity_now);
+  $("kOpen").innerHTML=`<span class="${cls(m.unrealized)}">${sgn$(m.unrealized)}</span>`;
+  const today=new Date();today.setHours(0,0,0,0);
+  const day=m.history.filter(h=>h.exit_t>=today.getTime()).reduce((a,h)=>a+h.pnl,0)+m.unrealized;
+  $("kDay").innerHTML=`<span class="${cls(day)}">${sgn$(day)}</span>`;
+  const n=m.history.length,w=m.history.filter(h=>h.pnl>0).length;
+  $("kWin").textContent=n?`${(w/n*100).toFixed(0)}%（${w}/${n}）`:"—";
+  if(!editing){$("auto").checked=m.auto;$("thresh").value=m.thresh.toFixed(2);$("qty").value=m.qty;}
+  $("ruleNote").textContent=L(`和训练标签同一套规则：信号出来后下一分钟开盘入场，价差按 1 跳算；止损 ${m.k_sl}×ATR×√(持有分钟/15)，止盈 = 止损×${m.rr}；持有期内先碰哪条线按哪条平，都没碰到按到期收盘价平。每手 $${m.point}/点，来回手续费 $${m.cost.toFixed(2)}。`,
+    `Same rules as the training labels: enter at the next minute's open, 1-tick spread; SL ${m.k_sl}×ATR×√(hold/15), TP = SL×${m.rr}; first barrier hit within the hold closes the trade, else close at expiry. $${m.point}/point per contract, $${m.cost.toFixed(2)} round-trip cost.`);
+  const d=m.decision;
+  $("decision").innerHTML=!d?L("等待模型信号…","Waiting for a model signal…"):
+    d.entered?L(`<b>下单</b>（下一分钟开盘成交）：${d.side==="long"?"做多":"做空"} ${d.h} 分，先到止盈 ${pct(d.tp)} ≥ 阈值 ${pct(d.thresh)}`,`<b>Order placed</b> (fills next open) ${d.side} ${d.h} min: TP first ${pct(d.tp)} ≥ ${pct(d.thresh)}`):
+    L(`${d.auto?"不交易":"自动交易已关闭"}：最有把握的是${d.side==="long"?"做多":"做空"} ${d.h} 分，先到止盈 ${pct(d.tp)}，阈值 ${pct(d.thresh)}`,`${d.auto?"No trade":"Auto-trading off"}: best is ${d.side} ${d.h} min, TP first ${pct(d.tp)}, threshold ${pct(d.thresh)}`);
+  const px=m.last_px;
+  $("pos").innerHTML=m.positions.map(p=>{
+    if(p.pending)return `<tr><td class="side-${p.side}">${L(p.side==="long"?"做多":"做空",p.side==="long"?"Long":"Short")} ${p.hold}${L("分","m")}${p.qty>1?" ×"+p.qty:""} <span class="mut">${p.why==="model"?L("模型","model"):L("手动","manual")}</span></td><td colspan="4" class="mut">${L("待成交：下一分钟开盘入场","Pending: fills at next minute's open")}</td><td><button class="small-btn" data-close="${p.id}">${L("取消","Cancel")}</button></td></tr>`;
+    const xp=p.side==="long"?px-m.half_spread:px+m.half_spread;const u=px==null?0:((p.side==="long"?xp-p.entry:p.entry-xp)*m.point*p.qty);
+    return `<tr><td class="side-${p.side}">${L(p.side==="long"?"做多":"做空",p.side==="long"?"Long":"Short")} ${p.hold}${L("分","m")}${p.qty>1?" ×"+p.qty:""} <span class="mut">${p.why==="model"?L("模型","model"):L("手动","manual")}</span></td><td>${p.entry.toFixed(1)}</td><td>${p.tp.toFixed(1)} / ${p.sl.toFixed(1)}</td><td>${p.left}${L("分","m")}</td><td class="${cls(u)}">${sgn$(u)}</td><td><button class="small-btn" data-close="${p.id}">${L("平仓","Close")}</button></td></tr>`;}).join("");
+  $("posEmpty").style.display=m.positions.length?"none":"";
+  $("hist").innerHTML=m.history.slice().reverse().slice(0,100).map(h=>`<tr><td>${md(h.exit_t)} ${hm(h.exit_t)}</td><td class="side-${h.side}">${L(h.side==="long"?"多":"空",h.side==="long"?"L":"S")} ${h.hold}</td><td>${h.entry.toFixed(1)}</td><td>${h.exit.toFixed(1)}</td><td>${L(...RES[h.result])}</td><td class="${cls(h.pnl)}">${sgn$(h.pnl)}</td></tr>`).join("");
+  $("histEmpty").style.display=m.history.length?"none":"";
+  const live=!!px&&S.status==="running";$("buy").disabled=$("sell").disabled=!live;
+}
+async function poll(){
+  try{const r=await fetch("/api/state",{cache:"no-store"});S=await r.json();$("banner").classList.remove("err");}
+  catch(e){S={status:"down",message:L("连不上本地程序（run_live.py 没在运行？）","Cannot reach the local program (is run_live.py running?)")};$("banner").classList.add("err");}
+  render();
+}
+applyLang();poll();setInterval(poll,5000);
+</script>
+</body>
+</html>
