@@ -107,3 +107,8 @@ venv/
 /live/sim_state.json
 /live/sim_state.tmp
 /live/macro/
+
+# M6 test evaluation: logits and reference arrays (large, derived from licensed data)
+/实验/M6_test_eval/out/*.npz
+/实验/M6_test_eval/ref/
+*.npy

@@ -1,0 +1,3 @@
+# 只给 gold_dl.timeutil 用：特征里的本地时间 = UTC（与 4 年训练数据相同）
+data:
+  time_zone: UTC
